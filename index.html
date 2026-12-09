@@ -1282,8 +1282,10 @@
             }
         }
 
+        let leaveSubmissionBusy = false;
         $('leave-request-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if(leaveSubmissionBusy) return;
             // Revalidasi sebelum kirim: tidak bergantung pada teks di layar yang dapat berubah.
             const validDuration = countLeaveDays($('r-start').value, $('r-end').value);
             updateDur();
@@ -1318,7 +1320,9 @@
             };
             p.id = p.ID;
             showToast(editingRequestId ? 'Menyimpan Perubahan...' : 'Mengirim...'); 
-            const res = await callGAS('saveRequest', p);
+            leaveSubmissionBusy=true; $('r-submit-btn').disabled=true;
+            let res;
+            try { res=await callGAS('saveRequest', p); } finally { leaveSubmissionBusy=false; updateDur(); }
             if (res.status === 'success') {
                 // Safari iPhone blocks window.open after awaited Firestore writes.
                 // Store the successful submission first, then present a direct-tap WhatsApp link.
@@ -1333,11 +1337,19 @@
             }
         });
 
+        function formatRequestDocumentId(r) {
+            const period = String(r.DocumentPeriod || '');
+            const sequence = r.DocumentSequence;
+            const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(period);
+            if (!match || !Number.isSafeInteger(sequence) || sequence < 1) return '#' + getValueCaseInsensitive(r, 'id');
+            const roman = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+            return '#GA/' + String(sequence).padStart(2, '0') + '/' + roman[Number(match[2])-1] + '/' + match[1];
+        }
         function showDetail(id) {
             const r = leaveRequests.find(req => getValueCaseInsensitive(req, 'id').toString() === id.toString()); if (!r) return;
             const headObj = heads.find(h => getValueCaseInsensitive(h, 'id').toString() === getValueCaseInsensitive(r, 'TargetHeadId').toString());
             const headSign = getValueCaseInsensitive(headObj, 'sign'), hrdSign = getValueCaseInsensitive(hrdProfile, 'sign');
-            $('print-id-label').innerText = 'Document ID: #' + getValueCaseInsensitive(r, 'id');
+            $('print-id-label').innerText = 'Document ID: ' + formatRequestDocumentId(r);
             const st = getValueCaseInsensitive(r, 'status'); let stCol = st === 'APPROVED' ? 'text-green-700 font-bold' : 'text-amber-700 font-bold';
             
             const headNote = getValueCaseInsensitive(r, 'HeadNote');
@@ -1610,6 +1622,21 @@
                 const days=countLeaveDays(d.Start,d.End); if(days<1 || days!==d.Duration) throw new Error('Durasi tidak valid.');
                 if(SPECIAL_LEAVE_RULES[d.Type] && days!==SPECIAL_LEAVE_RULES[d.Type]) throw new Error('Durasi cuti khusus tidak valid.');
                 if(days>(d.Type==='Annual Leave'?e.AnnualQuota:e.SpecialQuota)) throw new Error('Kuota tidak mencukupi.');
+                if(old.exists){
+                  const previous=old.data();
+                  for(const key of ['DocumentSequence','DocumentPeriod']){
+                    if(Object.prototype.hasOwnProperty.call(previous,key)) d[key]=previous[key]; else delete d[key];
+                  }
+                }else{
+                  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
+                  const period=parts.year+'-'+parts.month;
+                  const counter=path('counters').doc(period), snap=await tx.get(counter);
+                  const last=snap.exists?snap.data().number:0;
+                  if(!Number.isSafeInteger(last)||last<0||last>=Number.MAX_SAFE_INTEGER) throw new Error('Nomor dokumen tidak valid. Hubungi HRD.');
+                  d.DocumentPeriod=period; d.DocumentSequence=last+1;
+                  for(const key of ['SubmitDate','Submit Date','Submission Date','SubmissionDate','Tanggal Pengajuan','Date Submission']) d[key]=period+'-'+parts.day;
+                  tx.set(counter,{number:d.DocumentSequence,requestId:id});
+                }
                 tx.set(ref,d); return;
               }
               if(!old.exists) throw new Error('Pengajuan tidak ditemukan.');
