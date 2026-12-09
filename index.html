@@ -336,9 +336,12 @@
         // Data source: Cloud Firestore (project e-project-aviation).
         // Firebase is loaded in the ES module below and exposed via window.globalLeaveFirebase.
 
-        const DIVISIONS = ["Operation", "Maintenance", "Safety", "Staf", "Flight School", "Charter", "Administration", "Finance", "HRD"];
-        const POSITIONS = ["Director", "Safety, Quality & Security Manager", "General Manager", "Operation Manager", "Maintenance Manager", "Chief Pilot Fixed Wing", "Chief Pilot Rotary Wing", "Chief Flight Support", "Chief Engineer", "Chief Inspector", "Chief Finance, Accounting & Tax", "Human Resource Development", "Line Pilot", "Flight Instructor", "Ground Instructor", "Student Pilot", "Engineer", "Cabin Service", "Staf", "Flight Support", "Ground Support", "Finance", "Logistic", "Aviation Security", "Kurir", "Driver"];
-        const HEAD_POSITIONS = ["Quality, Safety, Security Manager", "General Manager", "Operation Manager", "Maintenance Manager", "Chief Pilot Rotary Wing", "Chief Pilot Fixed Wing", "Chief Flight Support", "Chief Engineer", "HRD"];
+        const DEFAULT_MASTER = { divisions: ["Operation", "Maintenance", "Safety", "Staf", "Flight School", "Charter", "Administration", "Finance", "HRD"], positions: ["Director", "Safety, Quality & Security Manager", "General Manager", "Operation Manager", "Maintenance Manager", "Chief Pilot Fixed Wing", "Chief Pilot Rotary Wing", "Chief Flight Support", "Chief Engineer", "Chief Inspector", "Chief Finance, Accounting & Tax", "Human Resource Development", "Line Pilot", "Flight Instructor", "Ground Instructor", "Student Pilot", "Engineer", "Cabin Service", "Staf", "Flight Support", "Ground Support", "Finance", "Logistic", "Aviation Security", "Kurir", "Driver"], headPositions: ["Quality, Safety, Security Manager", "General Manager", "Operation Manager", "Maintenance Manager", "Chief Pilot Rotary Wing", "Chief Pilot Fixed Wing", "Chief Flight Support", "Chief Engineer", "HRD"] };
+        let DIVISIONS = [...DEFAULT_MASTER.divisions], POSITIONS = [...DEFAULT_MASTER.positions], HEAD_POSITIONS = [...DEFAULT_MASTER.headPositions];
+        function applyMasterData(data) {
+            const get = key => Array.isArray(data?.[key]) ? data[key].filter(v=>typeof v==='string' && v.trim()) : [...DEFAULT_MASTER[key]];
+            DIVISIONS=get('divisions'); POSITIONS=get('positions'); HEAD_POSITIONS=get('headPositions');
+        }
 
         const SPECIAL_LEAVE_RULES = {
             "Menikah": 3, "Menikahkan anak": 2, "Istri melahirkan / keguguran": 2, "Khitanan anak": 2, "Baptis anak (2 Hari)": 2, "Keluarga serumah meninggal": 2, "Anggota keluarga serumah lain meninggal": 1
@@ -448,6 +451,7 @@
                 heads = result.heads;
                 leaveRequests = result.requests;
                 if (result.profile) hrdProfile = { ...hrdProfile, ...result.profile };
+                applyMasterData(result.profile?.masterData);
                 if (currentUser && currentUser.data) {
                     const collection = currentUser.role === ROLES.HEAD ? heads : users;
                     const updated = collection.find(u => String(getValueCaseInsensitive(u, 'id')) === String(getValueCaseInsensitive(currentUser.data, 'id')));
@@ -676,13 +680,14 @@
                 { id: 'f-phone', label: 'WhatsApp', type: 'text', key: 'Phone' }
             ];
             if (type === 'staff') { fields.push({ id: 'f-annual', label: 'Sisa Saldo Annual', key: 'AnnualQuota', type: 'number' }, { id: 'f-special', label: 'Sisa Saldo Special', key: 'SpecialQuota', type: 'number' }); }
-            else if (type === 'head') { fields.push({ id: 'f-sign', label: 'Signature Image URL', key: 'Sign', type: 'text', full: true, help: 'Paste link Google Drive (View) akan otomatis terkonversi' }); }
+            else if (type === 'head') { fields.push({ id: 'f-sign', label: 'Upload Tanda Tangan', key: 'Sign', type: 'signature', full: true, help: 'Pilih gambar PNG, JPG atau WebP. Gambar diperkecil otomatis.' }); }
             if (!isEdit) fields.push({ id: 'f-pass', label: 'Password awal (min. 8 karakter)', key: 'Password', type: 'password' });
             
             fields.forEach(f => {
                 const val = f.key === 'Password' ? '' : getValueCaseInsensitive(data, f.key);
                 let html = `<div class="${f.full ? 'md:col-span-2' : ''} space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">${f.label}</label>`;
-                if (f.type === 'select') { html += `<select id="${f.id}" data-key="${f.key}" required class="w-full px-4 py-3 rounded-2xl border bg-slate-50 font-semibold text-sm">${f.options.map(opt => `<option value="${opt}" ${val.toString() === opt.toString() ? 'selected' : ''}>${opt}</option>`).join('')}</select>`; }
+                if (f.type === 'select') { html += `<select id="${f.id}" data-key="${f.key}" required class="w-full px-4 py-3 rounded-2xl border bg-slate-50 font-semibold text-sm">${(val && !f.options.includes(String(val)) ? [String(val), ...f.options] : f.options).map(opt => `<option value="${esc(opt)}" ${val.toString() === opt.toString() ? 'selected' : ''}>${esc(opt)}</option>`).join('')}</select>`; }
+                else if (f.type === 'signature') { html += `<input type="hidden" id="f-sign" data-key="Sign" value="${esc(val)}"><input id="head-sign-file" type="file" accept="image/png,image/jpeg,image/webp" class="w-full px-3 py-3 border rounded-xl bg-slate-50 text-sm"><p id="head-sign-status" role="status" class="text-xs text-slate-500"></p>`; }
                 else if (f.type === 'password') { html += `<div class="flex gap-2"><input type="password" id="${f.id}" data-key="${f.key}" required minlength="8" autocomplete="new-password" class="min-w-0 flex-1 px-4 py-3 rounded-2xl border bg-slate-50 font-semibold text-sm"><button type="button" onclick="toggleEmployeePassword('${f.id}',this)" aria-label="Tampilkan password" class="px-3 rounded-xl border bg-white text-slate-600"><i class="fas fa-eye"></i></button></div>`; }
                 else { html += `<input type="${f.type}" id="${f.id}" data-key="${f.key}" value="${esc(val)}" ${f.key === "Sign" ? "" : "required"} ${f.key === "Email" && isEdit ? "readonly" : ""} ${f.key === "Password" ? 'minlength="8" autocomplete="new-password"' : ""} class="w-full px-4 py-3 rounded-2xl border bg-slate-50 font-semibold text-sm">`; }
                 if(f.help) html += `<p class="text-[9px] text-slate-400 mt-1 ml-1">${f.help}</p>`;
@@ -693,20 +698,7 @@
             if (isEdit && type === 'staff') {
                 container.insertAdjacentHTML('beforeend', `<div class="md:col-span-2 space-y-2 border rounded-2xl p-4"><label class="text-[10px] font-black text-slate-400 uppercase">Password Karyawan</label><p class="text-xs text-slate-500">Password lama tidak dapat ditampilkan dari Firebase. Isi kedua kolom jika ingin mengubah password yang diketahui, atau kirim link reset jika lupa.</p><label for="f-old-pass" class="text-xs">Password saat ini</label><div class="flex gap-2"><input id="f-old-pass" type="password" autocomplete="off" class="min-w-0 flex-1 px-3 py-3 rounded-xl border"><button type="button" onclick="toggleEmployeePassword('f-old-pass',this)" aria-label="Tampilkan password" class="px-3 rounded-xl border"><i class="fas fa-eye"></i></button></div><label for="f-new-pass" class="text-xs">Password baru</label><div class="flex gap-2"><input id="f-new-pass" type="password" autocomplete="new-password" class="min-w-0 flex-1 px-3 py-3 rounded-xl border"><button type="button" onclick="toggleEmployeePassword('f-new-pass',this)" aria-label="Tampilkan password" class="px-3 rounded-xl border"><i class="fas fa-eye"></i></button></div><div class="flex flex-wrap gap-2"><button type="button" onclick="changeEmployeePassword(this)" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Ubah Password Karyawan</button><button type="button" onclick="resetEmployeePassword(this)" class="px-4 py-2 rounded-xl border text-xs font-bold">Kirim Link Reset</button></div><p id="employee-pass-status" role="status" class="text-xs text-slate-600"></p></div>`);
             }
-            if (type === 'head') {
-                const signInput = $('f-sign'); const signPreview = $('head-sign-preview'); const signIcon = $('head-sign-icon');
-                signInput.addEventListener('input', (e) => {
-                    const originalUrl = e.target.value.trim();
-                    if (originalUrl.includes('drive.google.com')) {
-                        const directUrl = convertToDirectLink(originalUrl); e.target.value = directUrl;
-                        if(signPreview) { signPreview.src = directUrl; signPreview.classList.remove('hidden'); }
-                        if(signIcon) signIcon.classList.add('hidden');
-                    } else if (originalUrl) {
-                        if(signPreview) { signPreview.src = originalUrl; signPreview.classList.remove('hidden'); }
-                        if(signIcon) signIcon.classList.add('hidden');
-                    } else { if(signPreview) signPreview.classList.add('hidden'); if(signIcon) signIcon.classList.remove('hidden'); }
-                });
-            }
+            if (type === 'head') bindSignatureUpload('head-sign-file','f-sign','head-sign-preview','head-sign-icon','head-sign-status','dynamic-edit-form');
             $('modal-edit-form').classList.remove('hidden'); $('modal-edit-form').classList.add('flex');
         }
 
@@ -730,7 +722,7 @@
         function closeEditModal() { $('modal-edit-form').classList.add('hidden'); $('modal-edit-form').classList.remove('flex'); }
 
         $('dynamic-edit-form').addEventListener('submit', async (e) => {
-            e.preventDefault(); const type = currentEditType; showToast('Menyimpan...', 'success');
+            e.preventDefault(); if(e.target.dataset.signatureBusy)return; const type = currentEditType; showToast('Menyimpan...', 'success');
             let payload = { ID: (type === 'staff' ? editingUserId : editingHeadId) || (type === 'staff' ? 'USR-' : 'HEAD-') + crypto.randomUUID() };
             
             const inputs = e.target.querySelectorAll('input, select');
@@ -765,7 +757,7 @@
                 if (!await fetchFromSheet()) throw new Error('Database belum dapat diakses. Periksa Firestore Rules.');
                 loginAs(currentUser.role, currentUser.name, currentUser.data);
                 $('password').value = ''; $('global-loader').classList.add('loader-hidden');
-                stopRealtime = api.subscribe(async()=>{if(!currentUser)return; await fetchFromSheet(); if(currentUser && !document.querySelector('.modal-overlay:not(.hidden)')) switchTab(document.querySelector('.nav-item.text-white')?.id?.replace('nav-', '')||'dashboard');});
+                stopRealtime = api.subscribe(async()=>{if(!currentUser)return; await fetchFromSheet(); if(currentUser && !document.querySelector('.modal-overlay:not(.hidden)') && !$('master-status')) switchTab(document.querySelector('.nav-item.text-white')?.id?.replace('nav-', '')||'dashboard');});
             } catch(err) {
                 currentUser = null;
                 try { await (await waitForFirebase()).logout(); } catch (_) {}
@@ -797,6 +789,7 @@
                 { id: 'heads', label: 'Head Dept', icon: 'user-tie', roles: [ROLES.HRD] }, 
                 { id: 'approval', label: 'Persetujuan', icon: 'check-double', roles: [ROLES.HEAD, ROLES.HRD] }, 
                 { id: 'history', label: 'Riwayat', icon: 'history', roles: [ROLES.STAFF, ROLES.HEAD, ROLES.HRD] }, 
+                { id: 'master_data', label: 'Master Data', icon: 'sliders-h', roles: [ROLES.HRD] },
                 { id: 'hrd_profile', label: 'Profil HRD', icon: 'id-card', roles: [ROLES.HRD] },
                 { id: 'password', label: 'Ubah Password', icon: 'key', roles: [ROLES.STAFF, ROLES.HEAD, ROLES.HRD], action: openChangePassword }
             ];
@@ -804,11 +797,27 @@
         }
 
         function switchTab(tab) {
+            if (tab === 'master_data' && currentUser?.role !== ROLES.HRD) return;
             if (tab === 'request_trigger') return; if (isMobileMenuOpen) toggleMobileMenu(); $('global-back-btn').classList.toggle('hidden', tab === 'dashboard');
             document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('bg-blue-700/50', 'border-l-4', 'border-blue-300', 'text-white'));
             const active = $(`nav-${tab}`); if (active) active.classList.add('bg-blue-700/50', 'border-l-4', 'border-blue-300', 'text-white');
             $('page-title').innerText = tab.charAt(0).toUpperCase() + tab.slice(1).replace('_', ' ');
-            if (tab === 'dashboard') loadDashboard(); else if (tab === 'history') loadHistory(); else if (tab === 'approval') loadApprovalList(); else if (tab === 'employees') loadEmployeeManagerUI(); else if (tab === 'heads') loadHeadManagerUI(); else if (tab === 'hrd_profile') loadHRDProfile();
+            if (tab === 'dashboard') loadDashboard(); else if (tab === 'history') loadHistory(); else if (tab === 'approval') loadApprovalList(); else if (tab === 'employees') loadEmployeeManagerUI(); else if (tab === 'heads') loadHeadManagerUI(); else if (tab === 'hrd_profile') loadHRDProfile(); else if (tab === 'master_data') loadMasterData();
+        }
+
+        let masterBusy = false;
+        function loadMasterData() {
+            if(currentUser?.role!==ROLES.HRD)return;
+            const groups=[{key:'divisions',title:'Divisi',list:DIVISIONS},{key:'positions',title:'Jabatan Karyawan',list:POSITIONS},{key:'headPositions',title:'Jabatan Head Department',list:HEAD_POSITIONS}];
+            $('main-content').innerHTML=`<div class="space-y-5 animate-fade-in"><div><h3 class="text-xl font-black text-slate-800">MASTER DATA</h3><p class="text-xs text-slate-500">Kelola pilihan pada form karyawan dan Head Department. Menghapus pilihan tidak menghapus atau mengubah data karyawan yang sudah ada.</p></div><div class="grid grid-cols-1 lg:grid-cols-3 gap-4">${groups.map(g=>`<section class="glass-card rounded-3xl p-5 space-y-4"><div class="flex items-center justify-between"><h4 class="font-black text-blue-900">${g.title}</h4><span class="text-xs rounded-full bg-blue-50 px-2 py-1">${g.list.length}</span></div><form data-master="${g.key}" class="flex gap-2"><input aria-label="Tambah ${g.title}" maxlength="100" required placeholder="Tambah ${g.title}" class="min-w-0 flex-1 rounded-xl border px-3 py-2 text-sm"><button type="submit" class="bg-blue-600 text-white rounded-xl px-3 py-2 text-sm font-bold">Tambah</button></form><div class="space-y-2">${g.list.map((v,i)=>`<div class="flex items-center justify-between gap-2 border rounded-xl p-3"><span class="text-sm break-all">${esc(v)}</span><button type="button" data-remove="${g.key}" data-index="${i}" aria-label="Hapus ${esc(v)}" class="text-red-600 p-2"><i class="fas fa-trash"></i></button></div>`).join('')||'<p class="text-xs text-slate-400">Belum ada data.</p>'}</div></section>`).join('')}</div><p id="master-status" role="status" class="text-sm text-slate-600"></p></div>`;
+            $('main-content').querySelectorAll('form[data-master]').forEach(form=>form.addEventListener('submit',e=>{e.preventDefault();updateMasterData(form.dataset.master,'add',form.querySelector('input').value.trim());}));
+            $('main-content').querySelectorAll('button[data-remove]').forEach(btn=>btn.addEventListener('click',()=>{const g=groups.find(x=>x.key===btn.dataset.remove),v=g?.list[Number(btn.dataset.index)];if(v && confirm('Hapus pilihan "'+v+'"? Data karyawan existing tidak diubah.'))updateMasterData(g.key,'remove',v);}));
+        }
+        async function updateMasterData(key,operation,value){
+            if(masterBusy || !value)return;masterBusy=true;
+            const status=$('master-status'); if(status)status.textContent='Menyimpan...';
+            try{const api=await waitForFirebase();const res=await api.execute('updateMasterData',{key,operation,value});applyMasterData(res.masterData);if($('master-status'))loadMasterData();showToast('Master data berhasil diperbarui.');}
+            catch(e){if(status)status.textContent=e.message;showToast(e.message,'error');}finally{masterBusy=false;}
         }
 
         // Password-only flow: do not pass the entire employee record to saveUser/saveHead.
@@ -1101,6 +1110,30 @@
             }
         }
 
+        function bindSignatureUpload(fileId,valueId,previewId,iconId,statusId,formId) {
+            const fileInput=$(fileId), value=$(valueId), preview=$(previewId), icon=$(iconId), status=$(statusId), form=$(formId);
+            const submit=form.querySelector('button[type="submit"]');
+            fileInput.addEventListener('change', async () => {
+                const file=fileInput.files?.[0]; if(!file)return;
+                if(!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size>15*1024*1024){status.textContent='Pilih PNG, JPG atau WebP maksimal 15 MB.';fileInput.value='';return;}
+                fileInput.disabled=true;if(submit)submit.disabled=true;form.dataset.signatureBusy='1';status.textContent='Memproses gambar...';
+                const url=URL.createObjectURL(file);
+                try{
+                    const img=new Image(); await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=url;});
+                    const canvas=document.createElement('canvas'), ratio=Math.min(1,768/img.naturalWidth,384/img.naturalHeight);
+                    canvas.width=Math.max(1,Math.round(img.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(img.naturalHeight*ratio));
+                    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+                    let data=canvas.toDataURL('image/png');
+                    while(data.length>220000 && canvas.width>32 && canvas.height>16){
+                      const tmp=document.createElement('canvas');tmp.width=Math.max(1,Math.floor(canvas.width*0.75));tmp.height=Math.max(1,Math.floor(canvas.height*0.75));tmp.getContext('2d').drawImage(canvas,0,0,tmp.width,tmp.height);
+                      canvas.width=tmp.width;canvas.height=tmp.height;canvas.getContext('2d').drawImage(tmp,0,0);data=canvas.toDataURL('image/png');
+                    }
+                    if(data.length>220000)throw new Error('Ukuran tanda tangan terlalu besar.');
+                    value.value=data;preview.src=data;preview.classList.remove('hidden');if(icon)icon.classList.add('hidden');status.textContent='Gambar siap. Klik Simpan untuk menyimpan ke Firebase.';
+                }catch(e){status.textContent='Gambar gagal diproses. Pilih file lain.';fileInput.value='';}
+                finally{URL.revokeObjectURL(url);fileInput.disabled=false;if(submit)submit.disabled=false;delete form.dataset.signatureBusy;}
+            });
+        }
         function loadHRDProfile() {
             $('main-content').innerHTML = `
                 <div class="animate-fade-in max-w-xl mx-auto">
@@ -1113,9 +1146,10 @@
                             <div><label class="text-[10px] font-black uppercase text-slate-400 ml-1">Nama Manager</label><input type="text" id="hr-p-name" value="${esc(getValueCaseInsensitive(hrdProfile, 'name'))}" required class="w-full px-4 py-3 rounded-xl border bg-slate-50 text-sm font-bold focus:ring-4 focus:ring-blue-100 outline-none transition-all"></div>
                             <div><label class="text-[10px] font-black uppercase text-slate-400 ml-1">WhatsApp</label><input type="text" id="hr-p-phone" value="${esc(getValueCaseInsensitive(hrdProfile, 'phone'))}" required class="w-full px-4 py-3 rounded-xl border bg-slate-50 text-sm font-bold focus:ring-4 focus:ring-blue-100 outline-none transition-all"></div>
                             <div>
-                                <label class="text-[10px] font-black uppercase text-slate-400 ml-1">Signature Image URL</label>
-                                <input type="text" id="hr-p-sign" value="${esc(getValueCaseInsensitive(hrdProfile, 'sign'))}" placeholder="Paste link Google Drive di sini..." class="w-full px-4 py-3 rounded-xl border bg-slate-50 text-sm font-bold focus:ring-4 focus:ring-blue-100 outline-none transition-all">
-                                <p class="text-[9px] text-slate-400 mt-1 ml-1">*Paste link Drive (View) otomatis konversi ke format direct link</p>
+                                <label class="text-[10px] font-black uppercase text-slate-400 ml-1" for="hr-sign-file">Upload Tanda Tangan</label>
+                                <input type="hidden" id="hr-p-sign" value="${esc(getValueCaseInsensitive(hrdProfile, 'sign'))}">
+                                <input type="file" id="hr-sign-file" accept="image/png,image/jpeg,image/webp" class="w-full px-3 py-3 rounded-xl border bg-slate-50 text-sm">
+                                <p id="hr-sign-status" role="status" class="text-xs text-slate-500">PNG, JPG atau WebP. Gambar diperkecil otomatis.</p>
                             </div>
                             <div id="hr-sign-preview-box" class="p-4 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 flex flex-col items-center justify-center min-h-[100px]">
                                 <p class="text-[9px] font-black uppercase text-slate-400 mb-2">Live Preview HRD Sign</p>
@@ -1126,17 +1160,9 @@
                         </form>
                     </div>
                 </div>`;
-            const signInput = $('hr-p-sign'); const signPreview = $('hr-sign-preview'); const signIcon = $('hr-sign-icon');
-            signInput.addEventListener('input', (e) => {
-                const val = e.target.value.trim();
-                if (val.includes('drive.google.com')) {
-                    const direct = convertToDirectLink(val); e.target.value = direct; signPreview.src = direct; signPreview.classList.remove('hidden');
-                    if(signIcon) signIcon.classList.add('hidden');
-                } else if(val) { signPreview.src = val; signPreview.classList.remove('hidden'); if(signIcon) signIcon.classList.add('hidden'); }
-                else { signPreview.classList.add('hidden'); if(signIcon) signIcon.classList.remove('hidden'); }
-            });
+            bindSignatureUpload('hr-sign-file','hr-p-sign','hr-sign-preview','hr-sign-icon','hr-sign-status','hr-profile-form');
             $('hr-profile-form').addEventListener('submit', async (e) => { 
-                e.preventDefault(); hrdProfile.name = $('hr-p-name').value; hrdProfile.phone = $('hr-p-phone').value; hrdProfile.sign = $('hr-p-sign').value;
+                e.preventDefault(); if(e.target.dataset.signatureBusy)return; hrdProfile.name = $('hr-p-name').value; hrdProfile.phone = $('hr-p-phone').value; hrdProfile.sign = $('hr-p-sign').value;
                 const res = await callGAS('saveProfile', hrdProfile); if(res.status === 'success') { showToast('Profil Disimpan!'); await fetchFromSheet(); loadHRDProfile(); }
             });
         }
@@ -1658,7 +1684,12 @@
               if(session.role!=='hrd') throw new Error('Akses hanya HRD.');
               if(action==='saveUser') return savePerson('users',input);
               if(action==='saveHead') return savePerson('heads',input);
-              if(action==='saveProfile'){await profileRef().set(clean(input),{merge:true});return {status:'success'};}
+              if(action==='saveProfile'){const profile=clean(input);delete profile.masterData;await profileRef().set(profile,{merge:true});return {status:'success'};}
+              if(action==='updateMasterData'){
+                const {key,operation,value}=input;
+                if(!['divisions','positions','headPositions'].includes(key)||!['add','remove'].includes(operation)||typeof value!=='string'||!value.trim()||value.length>100)throw new Error('Pilihan tidak valid.');
+                const masterData=await db.runTransaction(async tx=>{const snap=await tx.get(profileRef());const stored=snap.data()?.masterData||{};const next=Object.fromEntries(Object.keys(DEFAULT_MASTER).map(k=>[k,Array.isArray(stored[k])?[...stored[k]]:[...DEFAULT_MASTER[k]]]));const list=next[key];if(operation==='add'){if(list.some(v=>v.toLowerCase()===value.toLowerCase()))throw new Error('Pilihan sudah ada.');if(list.length>=200)throw new Error('Maksimal 200 pilihan.');list.push(value.trim());}else{next[key]=list.filter(v=>v!==value);}tx.set(profileRef(),{masterData:next},{merge:true});return next;});return {status:'success',masterData};
+              }
               if(action==='deleteUser'||action==='deleteHead'){
                 const id=safeId(input.id||input.ID), batch=db.batch();
                 batch.delete(path(action==='deleteUser'?'users':'heads').doc(id));
