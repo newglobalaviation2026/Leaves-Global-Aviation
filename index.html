@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Global Aviation Leave System</title>
+    
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI1IiBmaWxsPSIjMTEyMzM2Ii8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iNDMiIHN0cm9rZT0iI2Q5YmE3ZCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTI3IDc1IDk0IDQwIDc2IDgzIDYxIDcwIDQ3IDg4IDUxIDY3WiIgZmlsbD0iI2Q5YmE3ZCIvPjxwYXRoIGQ9Ik0zOSA5N2g1MCIgc3Ryb2tlPSIjZDliYTdkIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==">
+    <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI1IiBmaWxsPSIjMTEyMzM2Ii8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iNDMiIHN0cm9rZT0iI2Q5YmE3ZCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTI3IDc1IDk0IDQwIDc2IDgzIDYxIDcwIDQ3IDg4IDUxIDY3WiIgZmlsbD0iI2Q5YmE3ZCIvPjxwYXRoIGQ9Ik0zOSA5N2g1MCIgc3Ryb2tlPSIjZDliYTdkIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==">
+    
+    <link rel="manifest" href="./manifest.json">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>if(window.tailwind)tailwind.config={theme:{extend:{colors:{blue:{50:'#f9f5ec',100:'#efe5d2',200:'#dfcba6',300:'#d9ba7d',400:'#cba45f',500:'#987238',600:'#866127',700:'#6b4b20',800:'#213747',900:'#152838',950:'#0c1924'}}}}}</script>
+    <meta name="theme-color" content="#152838">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .aviation-gradient { background: linear-gradient(145deg, #101d2a 0%, #263c4c 80%, #655032 100%); }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .modal-overlay { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(4px); }
+        #mobile-nav-overlay { transition: opacity 0.3s ease, visibility 0.3s ease; }
+        #mobile-nav-content { transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .loader { border: 3px solid #f3f3f3; border-top: 3px solid #3498db; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; display: inline-block; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .spin-sync { animation: spin 1s linear infinite; }
+        #global-loader { transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease, visibility 0.4s; visibility: visible; }
+        .loader-hidden { transform: translateY(150px) !important; opacity: 0 !important; visibility: hidden !important; }
+        
+
+        /* Tampilan detail yang nyaman dibaca; tidak memengaruhi dokumen PDF */
+        @media screen {
+            #modal-detail .print-doc-container { display: none !important; }
+            #modal-detail #print-area { overflow-x: hidden; }
+            #modal-detail .leave-preview { font-family: 'Inter', sans-serif; color: #1e293b; }
+            .leave-preview .lp-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(15,23,42,.03); }
+            .leave-preview .lp-section-title { font-weight: 800; font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: #1e40af; margin-bottom: 13px; }
+            .leave-preview .lp-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 18px; }
+            .leave-preview .lp-field { min-width: 0; }
+            .leave-preview .lp-field.wide { grid-column:1/-1; }
+            .leave-preview .lp-label { font-size: 10px; text-transform: uppercase; letter-spacing: .07em; font-weight: 800; color: #94a3b8; margin-bottom: 5px; }
+            .leave-preview .lp-value { font-size: 13px; font-weight: 600; line-height: 1.65; color:#334155; overflow-wrap:anywhere; word-break:normal; white-space:pre-wrap; }
+            .leave-preview .lp-status { display:inline-flex; align-items:center; border-radius:999px; padding:7px 12px; font-size:11px; font-weight:800; }
+            .leave-preview .lp-status.approved { background:#dcfce7; color:#166534; }
+            .leave-preview .lp-status.rejected { background:#fee2e2; color:#991b1b; }
+            .leave-preview .lp-status.pending { background:#fef3c7; color:#92400e; }
+            .leave-preview .lp-note { background:#f8fafc; border-radius:12px; padding:13px; margin-bottom:10px; }
+            .leave-preview .lp-note:last-child { margin-bottom:0; }
+            .leave-preview .lp-note .lp-value { font-weight:500; text-align:left; }
+            #modal-detail #print-id-label { overflow-wrap:anywhere; font-size: 11px; }
+        }
+        @media screen and (max-width: 640px) {
+            #modal-detail { padding: 10px !important; }
+            #modal-detail > div { border-radius: 24px !important; max-height: calc(100dvh - 20px); }
+            #modal-detail #print-area { padding: 18px !important; }
+            #modal-detail #print-area > div:first-child { padding-bottom: 14px; margin-bottom: 18px; }
+            #modal-detail #print-area h2 { font-size: 18px !important; line-height:1.35; }
+            #modal-detail #print-area > div:first-child p { letter-spacing:.08em; }
+            #modal-detail .leave-preview .lp-card { padding: 15px; border-radius:16px; }
+            #modal-detail .leave-preview .lp-grid { gap: 14px 12px; }
+            #modal-detail .leave-preview .lp-value { font-size: 12px; }
+            #modal-detail > div > div:last-child { padding: 14px !important; gap: 10px !important; }
+            #modal-detail > div > div:last-child button { padding: 14px 8px !important; font-size: 11px !important; }
+        }
+        @media print {
+            #modal-detail .leave-preview { display: none !important; }
+        }
+
+        /* PRINT STYLES - TOTAL CLEANUP */
+        @media print {
+            @page { size: A4; margin: 10mm; }
+            body { background: white !important; font-size: 10pt !important; color: black !important; }
+            #app-wrapper, #mobile-nav-overlay, #global-loader, .no-print, .modal-overlay, header { display: none !important; }
+            #modal-detail { display: block !important; position: static !important; width: 100% !important; padding: 0 !important; margin: 0 !important; background: white !important; border: none !important; }
+            #modal-detail > div { box-shadow: none !important; border-radius: 0 !important; border: none !important; max-width: none !important; max-height: none !important; width: 100% !important; height: auto !important; padding: 0 !important; margin: 0 !important; position: static !important; background: white !important; transform: none !important; }
+            #print-area { display: block !important; padding: 5mm !important; margin: 0 !important; border: none !important; background: white !important; overflow: visible !important; }
+            .print-table { border: 1.5px solid #000 !important; border-collapse: collapse !important; width: 100% !important; margin-bottom: 12px !important; }
+            .print-table td, .print-table th { border: 1px solid #000 !important; padding: 6px 10px !important; color: black !important; }
+            .print-bg-header { background-color: #f0f0f0 !important; -webkit-print-color-adjust: exact; }
+            .print-label { font-weight: bold !important; text-transform: uppercase !important; font-size: 8pt !important; color: black !important; }
+            .signature-area { page-break-inside: avoid; margin-top: 20px !important; }
+            .print-content { padding-top: 0px !important; }
+            .sign-img { max-height: 70px; max-width: 150px; object-fit: contain; margin: 0 auto; display: block; }
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <div id="global-loader" class="fixed bottom-6 right-6 z-[300] bg-white/90 backdrop-blur-md px-5 py-4 rounded-[1.5rem] shadow-2xl border border-blue-100 flex items-center gap-4 animate-fade-in">
+        <div class="loader w-6 h-6 border-2 border-slate-100 border-top-blue-600"></div>
+        <div>
+            <p class="font-black text-blue-900 uppercase tracking-widest text-[9px]">Status Sinkronisasi</p>
+            <p id="sync-status-text" class="text-[11px] font-bold text-slate-500">Menghubungkan ke Database...</p>
+        </div>
+    </div>
+
+    <div id="login-page" class="fixed inset-0 z-[100] aviation-gradient flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-[2.5rem] shadow-2xl max-w-md w-full overflow-hidden animate-fade-in">
+            <div class="p-6 sm:p-10">
+                <div class="flex items-center gap-4 mb-8 justify-center">
+                    <div class="h-16 w-auto"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI1IiBmaWxsPSIjMTEyMzM2Ii8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iNDMiIHN0cm9rZT0iI2Q5YmE3ZCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTI3IDc1IDk0IDQwIDc2IDgzIDYxIDcwIDQ3IDg4IDUxIDY3WiIgZmlsbD0iI2Q5YmE3ZCIvPjxwYXRoIGQ9Ik0zOSA5N2g1MCIgc3Ryb2tlPSIjZDliYTdkIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==" alt="Logo" class="h-full object-contain" /></div>
+                    <div class="text-left"><h1 class="text-xs font-black tracking-[0.2em] uppercase text-blue-900 opacity-60">Global</h1><p class="text-xl font-black leading-tight text-blue-900">Aviation</p></div>
+                </div>
+                <div class="space-y-6">
+                    <div class="text-center"><h2 class="text-xl font-bold text-slate-800">Global Leave System</h2><p class="text-xs text-slate-500 mt-1">Portal Manajemen Cuti Internal</p></div>
+                    <form id="login-form" class="space-y-4">
+                        <div class="space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Email</label><div class="relative"><i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-300"></i><input type="email" id="username" placeholder="Email terdaftar" autocomplete="username" required class="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-slate-100 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium text-sm"></div></div>
+                        <div class="space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Password</label><div class="relative"><i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-300"></i><input type="password" id="password" autocomplete="current-password" placeholder="••••••••" required class="w-full pl-11 pr-12 py-3.5 rounded-2xl border border-slate-100 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium text-sm"><button type="button" id="toggle-login-password" onclick="toggleLoginPassword()" aria-label="Tampilkan password" aria-pressed="false" title="Tampilkan password" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400"><i id="login-password-eye" class="fas fa-eye" aria-hidden="true"></i></button></div></div>
+                        <button type="submit" id="login-btn" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold shadow-xl shadow-blue-200 transition-all active:scale-95">Sign In</button><p id="login-error" role="alert" class="hidden text-red-600 text-xs text-center"></p><button type="button" onclick="resetLoginPassword()" class="w-full text-xs text-blue-600 font-bold">Lupa password?</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-wrapper" class="hidden flex h-screen overflow-hidden">
+        <aside class="w-64 aviation-gradient text-white hidden md:flex flex-col shadow-2xl">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-8">
+                    <div class="h-10 w-10 shrink-0 bg-white p-1 rounded-lg"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI1IiBmaWxsPSIjMTEyMzM2Ii8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iNDMiIHN0cm9rZT0iI2Q5YmE3ZCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTI3IDc1IDk0IDQwIDc2IDgzIDYxIDcwIDQ3IDg4IDUxIDY3WiIgZmlsbD0iI2Q5YmE3ZCIvPjxwYXRoIGQ9Ik0zOSA5N2g1MCIgc3Ryb2tlPSIjZDliYTdkIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==" alt="Logo" class="w-full h-full object-contain" /></div>
+                    <div><h1 class="text-[10px] font-bold tracking-widest uppercase opacity-80">Global</h1><p class="text-sm font-black leading-tight text-white">Aviation</p></div>
+                </div>
+                <nav class="space-y-1" id="dynamic-nav"></nav>
+            </div>
+            <div class="mt-auto p-6 bg-blue-900/30">
+                <div class="flex items-center gap-3 mb-4">
+                    <img id="user-avatar" src="" class="w-10 h-10 rounded-full border-2 border-blue-400 shadow-md" alt="User">
+                    <div class="overflow-hidden"><p id="user-name" class="text-sm font-bold truncate">Nama User</p><p id="user-role-label" class="text-[10px] uppercase opacity-70 tracking-tighter">Role</p></div>
+                </div>
+                <button onclick="logout()" class="w-full py-2.5 px-4 rounded-xl bg-red-500/10 hover:bg-red-500/30 text-red-200 text-xs font-bold flex items-center justify-center gap-2 transition-all group">
+                    <i class="fas fa-sign-out-alt group-hover:-translate-x-1 transition-transform"></i> Logout
+                </button>
+            </div>
+        </aside>
+
+        <div id="mobile-nav-overlay" class="fixed inset-0 z-[200] bg-slate-900/60 backdrop-blur-sm invisible opacity-0 md:hidden" onclick="toggleMobileMenu()">
+            <div id="mobile-nav-content" class="w-72 h-full aviation-gradient shadow-2xl flex flex-col -translate-x-full" onclick="event.stopPropagation()">
+                <div class="p-6 border-b border-white/10 flex justify-between items-center">
+                    <div class="flex items-center gap-3"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI1IiBmaWxsPSIjMTEyMzM2Ii8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iNDMiIHN0cm9rZT0iI2Q5YmE3ZCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTI3IDc1IDk0IDQwIDc2IDgzIDYxIDcwIDQ3IDg4IDUxIDY3WiIgZmlsbD0iI2Q5YmE3ZCIvPjxwYXRoIGQ9Ik0zOSA5N2g1MCIgc3Ryb2tlPSIjZDliYTdkIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==" alt="Logo" class="h-8 bg-white p-1 rounded" /><span class="font-bold text-white uppercase text-xs tracking-widest">Menu</span></div>
+                    <button onclick="toggleMobileMenu()" class="text-white/70 hover:text-white"><i class="fas fa-times text-xl"></i></button>
+                </div>
+                <div class="p-4 flex-1 overflow-y-auto no-scrollbar" id="mobile-dynamic-nav"></div>
+                <div class="p-6 bg-blue-900/30 mt-auto border-t border-white/5">
+                    <div class="flex items-center gap-3 mb-4">
+                        <img id="mobile-user-avatar" src="" class="w-10 h-10 rounded-full border-2 border-blue-400 shadow-md" alt="User">
+                        <div class="overflow-hidden"><p id="mobile-user-name" class="text-sm font-bold truncate text-white">Nama User</p><p id="mobile-user-role-label" class="text-[10px] uppercase text-white/70 tracking-tighter">Role</p></div>
+                    </div>
+                    <button onclick="logout()" class="w-full py-3.5 px-4 rounded-xl bg-red-500/20 hover:bg-red-500/40 text-red-100 text-xs font-bold flex items-center justify-center gap-2 transition-all">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <main class="flex-1 flex flex-col h-full overflow-y-auto bg-slate-50">
+            <header class="bg-white border-b border-slate-200 px-4 md:px-8 py-4 flex items-center justify-between sticky top-0 z-10">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleMobileMenu()" class="md:hidden w-10 h-10 rounded-xl bg-slate-50 border border-slate-100 flex items-center justify-center text-slate-600 hover:bg-slate-100 transition-all"><i class="fas fa-bars"></i></button>
+                    <button id="global-back-btn" onclick="switchTab('dashboard')" class="hidden w-10 h-10 rounded-full hover:bg-slate-100 items-center justify-center text-slate-400 transition-all"><i class="fas fa-arrow-left"></i></button>
+                    <div><h2 id="page-title" class="text-lg md:text-xl font-black text-slate-800 uppercase tracking-tight">Dashboard</h2><p id="page-subtitle" class="text-[10px] md:text-xs text-slate-500 font-medium">Panel Manajemen Cuti</p></div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="sync-btn" onclick="manualSync()" class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white flex items-center justify-center transition-all shadow-sm" title="Sync Data"><i class="fas fa-sync-alt" id="sync-icon"></i></button>
+                    <div id="current-date" class="hidden lg:block text-xs font-bold text-slate-400 bg-slate-50 px-4 py-2 rounded-full border border-slate-100"></div>
+                    <img id="header-user-avatar" src="" class="w-8 h-8 rounded-full border border-blue-100 md:hidden" />
+                </div>
+            </header>
+            <div id="main-content" class="p-4 md:p-8"></div>
+        </main>
+    </div>
+
+    <div id="modal-edit-form" class="fixed inset-0 z-[190] modal-overlay hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[2.5rem] shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-fade-in">
+            <div id="edit-form-header" class="p-6 md:p-8 aviation-gradient text-white flex justify-between items-center shrink-0">
+                <div><h3 id="edit-form-title" class="text-lg md:text-xl font-black uppercase tracking-tight">Formulir Data</h3><p id="edit-form-subtitle" class="text-[10px] opacity-70 font-bold uppercase tracking-widest">Manajemen</p></div>
+                <button onclick="closeEditModal()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center transition-all"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="dynamic-edit-form" class="p-6 md:p-10 space-y-6 overflow-y-auto no-scrollbar">
+                <div id="dynamic-fields-container" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+                <div class="flex gap-4 pt-4">
+                    <button type="button" onclick="closeEditModal()" class="flex-1 py-4 bg-slate-100 text-slate-500 rounded-2xl font-bold text-xs uppercase">Batal</button>
+                    <button type="submit" class="flex-[2] py-4 bg-blue-600 text-white rounded-2xl font-black text-xs uppercase shadow-lg shadow-blue-200">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-note" class="fixed inset-0 z-[200] modal-overlay hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[2.5rem] shadow-2xl max-w-md w-full overflow-hidden animate-fade-in">
+            <div class="p-6 text-white aviation-gradient"><h3 id="note-title" class="text-lg font-black uppercase tracking-tight">Konfirmasi</h3></div>
+            <div class="p-8 space-y-4">
+                <div class="space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Catatan</label><textarea id="note-text" rows="4" placeholder="..." class="w-full px-4 py-3 rounded-2xl border border-slate-100 bg-slate-50 outline-none font-medium text-sm transition-all"></textarea></div>
+                <div class="flex gap-3"><button onclick="closeNoteModal()" class="flex-1 py-3 bg-slate-100 text-slate-500 rounded-xl font-bold text-xs uppercase">Batal</button><button onclick="confirmApprovalWithNote()" class="flex-[2] py-3 bg-blue-600 text-white rounded-xl font-black text-xs uppercase shadow-lg">Simpan</button></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-detail" class="fixed inset-0 z-[150] modal-overlay hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[2.5rem] shadow-2xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-fade-in">
+            <div id="print-area" class="p-8 md:p-12 overflow-y-auto no-scrollbar flex-1 bg-white">
+                <div class="text-center mb-6 pb-4 border-b-4 border-double border-slate-900 signature-area">
+                    <div class="h-16 flex justify-center mb-3"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI1IiBmaWxsPSIjMTEyMzM2Ii8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iNDMiIHN0cm9rZT0iI2Q5YmE3ZCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTI3IDc1IDk0IDQwIDc2IDgzIDYxIDcwIDQ3IDg4IDUxIDY3WiIgZmlsbD0iI2Q5YmE3ZCIvPjxwYXRoIGQ9Ik0zOSA5N2g1MCIgc3Ryb2tlPSIjZDliYTdkIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==" alt="Logo" class="h-full object-contain" /></div>
+                    <h2 class="text-xl font-black text-slate-900 uppercase mb-0 tracking-tight">Employee Leaves Form</h2>
+                    <p class="text-xs font-bold text-slate-700 uppercase tracking-[0.2em]">Global Aviation</p>
+                    <div id="print-id-label" class="mt-2 text-[10pt] font-bold text-slate-600"></div>
+                </div>
+                <div id="modal-body" class="print-content"></div>
+            </div>
+            <div class="p-6 bg-slate-50 border-t border-slate-100 flex gap-4 no-print shrink-0">
+                <button onclick="closeDetail()" class="flex-1 py-4 bg-white border border-slate-200 rounded-2xl font-bold text-slate-600 hover:bg-slate-100 transition-all text-xs">Tutup</button>
+                <button onclick="window.print()" class="flex-[2] py-4 bg-blue-600 text-white rounded-2xl font-bold hover:bg-blue-700 shadow-lg transition-all flex items-center justify-center gap-2 text-xs"><i class="fas fa-print"></i> Simpan ke PDF / Cetak</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="modal-request" class="fixed inset-0 z-[150] modal-overlay hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[2.5rem] shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-fade-in">
+            <div class="aviation-gradient p-6 md:p-8 text-white shrink-0"><div class="flex justify-between items-center"><h3 id="request-modal-title" class="text-lg md:text-2xl font-black">Pengajuan Cuti</h3><button onclick="closeRequestModal()" class="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fas fa-times"></i></button></div></div>
+            <form id="leave-request-form" class="p-6 md:p-10 space-y-6 bg-white overflow-y-auto no-scrollbar flex-1">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+                    <div class="space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Divisi</label><input type="text" id="r-division" readonly class="w-full px-4 py-3 rounded-2xl border bg-slate-100 font-semibold text-sm"></div>
+                    <div class="space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Jabatan</label><input type="text" id="r-position" readonly class="w-full px-4 py-3 rounded-2xl border bg-slate-100 font-semibold text-sm"></div>
+                    <div class="space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Tanggal Pengajuan</label><input type="text" id="r-submit-date" readonly class="w-full px-4 py-3 rounded-2xl border bg-slate-100 font-semibold text-sm"></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                    <div class="space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Head Dept <span class="text-red-500">*</span></label><select id="r-target-head" required class="w-full px-4 py-3 rounded-2xl border bg-slate-50 font-semibold text-sm"></select></div>
+                    <div class="space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Tipe Cuti</label><select id="r-type" required class="w-full px-4 py-3 rounded-2xl border bg-slate-50 font-semibold text-sm" onchange="onLeaveTypeChange()"><option value="">Pilih Tipe Cuti</option><option value="Annual Leave">Annual Leave</option><option value="Special Leave">Special Leave</option><option value="Menikah">Menikah (3 Hari)</option><option value="Menikahkan anak">Menikahkan anak (2 Hari)</option><option value="Istri melahirkan / keguguran">Istri melahirkan / keguguran (2 Hari)</option><option value="Khitanan anak">Khitanan anak (2 Hari)</option><option value="Baptis anak (2 Hari)">Baptis anak (2 Hari)</option><option value="Keluarga serumah meninggal">Keluarga serumah meninggal (2 Hari)</option><option value="Anggota keluarga serumah lain meninggal">Anggota keluarga serumah lain meninggal (1 Hari)</option></select></div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                    <div class="space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Delegasi Tugas Ke</label><select id="r-handover" required class="w-full px-4 py-3 rounded-2xl border bg-slate-50 font-semibold text-sm"></select></div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Mulai</label><input type="date" id="r-start" required class="w-full px-4 py-3 rounded-2xl border bg-slate-50 font-semibold text-sm" onchange="handleDateChange()"></div>
+                        <div class="space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Selesai</label><input type="date" id="r-end" required class="w-full px-4 py-3 rounded-2xl border bg-slate-50 font-semibold text-sm" onchange="handleDateChange()"></div>
+                    </div>
+                </div>
+                <div class="bg-blue-50 p-4 rounded-2xl text-center border border-blue-100 flex flex-col items-center justify-center gap-1">
+                    <p id="r-duration-view" class="text-xl font-black text-blue-700">0 Hari</p><p class="text-[10px] font-semibold text-blue-600">Hari Minggu otomatis tidak dihitung dalam durasi cuti.</p>
+                    <p id="r-quota-warning" class="text-[10px] font-bold text-red-500 hidden uppercase tracking-wider"><i class="fas fa-exclamation-triangle mr-1"></i> Durasi melebihi sisa kuota!</p>
+                </div>
+                <div class="space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Alasan</label><textarea id="r-reason" rows="3" required class="w-full px-4 py-3 rounded-2xl border bg-slate-50 outline-none font-medium text-sm"></textarea></div>
+                <button type="submit" id="r-submit-btn" class="w-full py-4 bg-blue-600 text-white rounded-2xl font-bold shadow-xl hover:bg-blue-700 transition-all uppercase">Kirim Pengajuan</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modal-user-card" class="fixed inset-0 z-[180] modal-overlay hidden items-center justify-center p-4">
+        <div class="bg-white rounded-[2.5rem] shadow-2xl max-w-sm w-full overflow-hidden animate-fade-in">
+            <div class="p-8 aviation-gradient text-white text-center relative">
+                <button onclick="closeUserCard()" class="absolute top-4 right-4 text-white/50 hover:text-white"><i class="fas fa-times"></i></button>
+                <div class="relative inline-block"><img id="card-avatar" src="" class="w-24 h-24 rounded-full border-4 border-white/20 mx-auto mb-4 shadow-xl"><div class="absolute bottom-5 right-1 w-5 h-5 bg-emerald-500 border-4 border-white rounded-full"></div></div>
+                <h3 id="card-name" class="text-xl font-black truncate px-4">Nama User</h3><p id="card-role" class="text-[10px] font-bold opacity-70 uppercase tracking-[0.2em] mt-1">Role</p>
+            </div>
+            <div class="p-8 space-y-3">
+                <button id="card-edit-btn" class="w-full py-4 bg-blue-50 text-blue-600 rounded-2xl font-bold text-[10px] uppercase flex items-center justify-center gap-3 hover:bg-blue-600 hover:text-white transition-all group"><i class="fas fa-edit group-hover:scale-110"></i> Edit Informasi</button>
+                <button id="card-duplicate-btn" class="w-full py-4 bg-emerald-50 text-emerald-600 rounded-2xl font-bold text-[10px] uppercase flex items-center justify-center gap-3 hover:bg-emerald-600 hover:text-white transition-all group"><i class="fas fa-copy group-hover:scale-110"></i> Duplicate Data</button>
+                <div class="pt-2"><button id="card-delete-btn" class="w-full py-4 bg-red-50 text-red-500 rounded-2xl font-bold text-[10px] uppercase flex items-center justify-center gap-3 hover:bg-red-500 hover:text-white transition-all group"><i class="fas fa-trash group-hover:scale-110"></i> Hapus Permanen</button></div>
+            </div>
+        </div>
+    </div>
+
+
+
+    <!-- Password-only self-service for staff and Head Department -->
+    <div id="modal-change-password" class="fixed inset-0 z-[250] modal-overlay hidden items-center justify-center p-4">
+      <div class="bg-white rounded-[2rem] shadow-2xl max-w-md w-full overflow-hidden animate-fade-in">
+        <div class="aviation-gradient text-white p-6 flex justify-between items-center gap-3">
+          <div><h3 class="text-lg font-black">Ubah Password</h3><p class="text-xs opacity-75 mt-1">Hanya password akun Anda yang dapat diubah.</p></div>
+          <button type="button" onclick="closeChangePassword()" aria-label="Tutup" class="rounded-xl bg-white/10 w-10 h-10"><i class="fas fa-times"></i></button>
+        </div>
+        <form id="change-password-form" class="p-6 space-y-4" autocomplete="off">
+          <div><label for="cp-current" class="block text-xs font-bold text-slate-600 mb-1">Password lama</label><input id="cp-current" type="password" autocomplete="current-password" required class="w-full rounded-xl border border-slate-200 p-3 text-sm" /></div>
+          <div><label for="cp-new" class="block text-xs font-bold text-slate-600 mb-1">Password baru</label><input id="cp-new" type="password" autocomplete="new-password" minlength="8" required class="w-full rounded-xl border border-slate-200 p-3 text-sm" /><p class="text-[10px] text-slate-400 mt-1">Minimal 8 karakter.</p></div>
+          <div><label for="cp-confirm" class="block text-xs font-bold text-slate-600 mb-1">Konfirmasi password baru</label><input id="cp-confirm" type="password" autocomplete="new-password" minlength="8" required class="w-full rounded-xl border border-slate-200 p-3 text-sm" /></div>
+          <label class="flex gap-2 items-center text-xs text-slate-600"><input id="cp-show" type="checkbox" onchange="toggleChangePasswordVisibility(this.checked)" /> Tampilkan password</label>
+          <p id="cp-error" class="hidden text-xs font-semibold text-red-600 bg-red-50 rounded-xl p-3" role="alert"></p>
+          <button id="cp-submit" type="submit" class="w-full rounded-xl bg-blue-600 text-white font-bold py-3.5 text-sm">Simpan Password Baru</button>
+          <button type="button" onclick="closeChangePassword()" class="w-full text-slate-500 text-xs py-2">Batal</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Manual WhatsApp sharing: recipient/broadcast selection belongs to the user -->
+    <div id="wa-share-modal" class="fixed inset-0 z-[280] modal-overlay hidden items-center justify-center p-4">
+      <div class="bg-white rounded-[2rem] shadow-2xl max-w-md w-full p-6 md:p-8 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-start justify-between gap-3"><div><h3 class="font-black text-blue-900 text-lg">Bagikan Keputusan Cuti</h3><p class="text-xs text-slate-500 mt-1">Keputusan sudah tersimpan di Firebase. Pengiriman WhatsApp tetap manual.</p></div><button type="button" onclick="closeWaShareModal()" aria-label="Tutup" class="p-2 rounded-xl bg-slate-100"><i class="fas fa-times"></i></button></div>
+        <div class="rounded-xl bg-blue-50 border border-blue-100 p-3 text-xs text-blue-900">Penerima yang disarankan: <strong id="wa-share-recipients"></strong>. Pada WhatsApp pilih kedua kontak atau daftar broadcast yang sudah dibuat. Broadcast tidak bisa dipilih otomatis oleh website.</div>
+        <textarea id="wa-share-text" readonly rows="8" class="w-full rounded-xl border border-slate-200 p-3 text-xs font-medium bg-slate-50 whitespace-pre-wrap"></textarea>
+        <button type="button" onclick="shareWhatsAppManually()" class="w-full py-3.5 rounded-xl bg-green-600 text-white font-black text-xs"><i class="fab fa-whatsapp mr-2"></i> BAGIKAN VIA WHATSAPP</button>
+        <button type="button" onclick="copyWhatsAppText()" class="w-full py-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs"><i class="fas fa-copy mr-2"></i> SALIN PESAN</button>
+        <div id="wa-share-direct-links" class="flex flex-col gap-2"></div>
+        <p class="text-[10px] text-slate-500">Jika menu berbagi tidak menampilkan WhatsApp atau daftar broadcast, gunakan Salin Pesan, buka WhatsApp, lalu pilih daftar broadcast/kontak dan tempel pesannya. Tidak ada pesan yang dikirim otomatis.</p>
+        <button type="button" onclick="closeWaShareModal()" class="w-full py-2 text-xs font-semibold text-slate-500">Selesai</button>
+      </div>
+    </div>
+
+
+    <!-- iOS-safe WhatsApp compose: URL opened only on a direct user tap, after Firebase save. -->
+    <div id="wa-request-modal" class="fixed inset-0 z-[290] modal-overlay hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="wa-request-title">
+      <div class="bg-white rounded-[2rem] shadow-2xl max-w-md w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-start justify-between gap-3">
+          <div><h3 id="wa-request-title" class="font-black text-blue-900 text-lg">Pengajuan Cuti Tersimpan</h3><p class="text-xs text-slate-500 mt-1">Data berhasil disimpan ke Firebase. Tekan tombol di bawah untuk membuka WhatsApp dan mengirim pesan secara manual.</p></div>
+          <button type="button" onclick="closeWaRequestModal()" aria-label="Tutup" class="p-2 rounded-xl bg-slate-100"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="rounded-xl bg-green-50 border border-green-100 p-3 text-xs text-green-800">Penerima: <strong id="wa-request-recipient">Head Department</strong></div>
+        <textarea id="wa-request-text" readonly rows="7" class="w-full rounded-xl border border-slate-200 p-3 text-xs bg-slate-50 whitespace-pre-wrap" aria-label="Pesan WhatsApp"></textarea>
+        <a id="wa-request-open" href="#" class="block text-center w-full py-4 rounded-xl bg-green-600 text-white font-black text-sm" aria-label="Buka WhatsApp untuk mengirim pesan"><i class="fab fa-whatsapp mr-2"></i> BUKA WHATSAPP</a>
+        <button type="button" onclick="copyWaRequestText()" class="w-full py-3 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs"><i class="fas fa-copy mr-2"></i> SALIN PESAN</button>
+        <p class="text-[11px] text-slate-500">Jika WhatsApp tidak terbuka, salin pesan dan buka WhatsApp secara manual. Pengajuan tetap tersimpan, jadi tidak perlu mengirim formulir kembali.</p>
+        <button type="button" onclick="closeWaRequestModal()" class="w-full py-2 text-xs font-semibold text-slate-500">Selesai</button>
+      </div>
+    </div>
+
+    <div id="toast" class="fixed bottom-8 right-8 z-[250] hidden animate-fade-in"><div class="bg-slate-900 text-white px-6 py-4 rounded-2xl shadow-2xl flex items-center gap-4 border border-white/10"><div id="toast-icon" class="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center text-sm"><i class="fas fa-check"></i></div><p id="toast-msg" class="text-sm font-bold">Berhasil</p></div></div>
+
+    <script data-purpose="login-password-visibility">
+      function toggleLoginPassword() {
+        const field = document.getElementById('password');
+        const button = document.getElementById('toggle-login-password');
+        const icon = document.getElementById('login-password-eye');
+        if (!field || !button || !icon) return;
+        const visible = field.type === 'password';
+        field.type = visible ? 'text' : 'password';
+        button.setAttribute('aria-label', visible ? 'Sembunyikan password' : 'Tampilkan password');
+        button.setAttribute('title', visible ? 'Sembunyikan password' : 'Tampilkan password');
+        button.setAttribute('aria-pressed', String(visible));
+        icon.classList.toggle('fa-eye', !visible);
+        icon.classList.toggle('fa-eye-slash', visible);
+      }
+    </script>
+
+    <script>
+        // Data source: Cloud Firestore (project e-project-aviation).
+        // Firebase is loaded in the ES module below and exposed via window.globalLeaveFirebase.
+
+        const DIVISIONS = ["Operation", "Maintenance", "Safety", "Staf", "Flight School", "Charter", "Administration", "Finance", "HRD"];
+        const POSITIONS = ["Director", "Safety, Quality & Security Manager", "General Manager", "Operation Manager", "Maintenance Manager", "Chief Pilot Fixed Wing", "Chief Pilot Rotary Wing", "Chief Flight Support", "Chief Engineer", "Chief Inspector", "Chief Finance, Accounting & Tax", "Human Resource Development", "Line Pilot", "Flight Instructor", "Ground Instructor", "Student Pilot", "Engineer", "Cabin Service", "Staf", "Flight Support", "Ground Support", "Finance", "Logistic", "Aviation Security", "Kurir", "Driver"];
+        const HEAD_POSITIONS = ["Quality, Safety, Security Manager", "General Manager", "Operation Manager", "Maintenance Manager", "Chief Pilot Rotary Wing", "Chief Pilot Fixed Wing", "Chief Flight Support", "Chief Engineer", "HRD"];
+
+        const SPECIAL_LEAVE_RULES = {
+            "Menikah": 3, "Menikahkan anak": 2, "Istri melahirkan / keguguran": 2, "Khitanan anak": 2, "Baptis anak (2 Hari)": 2, "Keluarga serumah meninggal": 2, "Anggota keluarga serumah lain meninggal": 1
+        };
+
+        let directory = []; let stopRealtime = null; let users = []; let heads = []; let leaveRequests = []; 
+        let hrdProfile = { name: 'HR Department', division: 'HR', position: 'HR Manager', email: '', phone: '', LastResetYear: '0', sign: '' };
+        const ROLES = { STAFF: 'staff', HEAD: 'head', HRD: 'hrd' };
+        let currentUser = null; 
+        let editingUserId = null; 
+        let editingHeadId = null; 
+        let currentEditType = 'staff';
+        let editingRequestId = null;
+        let pendingApprovalId = null; let isApproveAction = true; let isMobileMenuOpen = false; let isSyncing = false;
+        const $ = (id) => document.getElementById(id);
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+        /**
+         * FUNGSI PINTAR: Mencocokkan kolom dengan berbagai format (Bahasa Inggris / Indonesia)
+         */
+        function getValueCaseInsensitive(obj, key) {
+            if (!obj) return '';
+            const normalize = (s) => s.toLowerCase().replace(/[\s_-]/g, '').replace('submission', 'submit');
+            let target = normalize(key);
+            
+            // Kamus Alias: Mengelompokkan istilah-istilah yang bersinonim
+            const aliases = {
+                'division': ['division', 'divisi'],
+                'position': ['position', 'jabatan'],
+                'name': ['name', 'nama', 'namalengkap', 'karyawan'],
+                'phone': ['phone', 'whatsapp', 'wa', 'nohp', 'no'],
+                'reason': ['reason', 'alasan', 'keterangan'],
+                'duration': ['duration', 'durasi', 'total'],
+                'start': ['start', 'mulai', 'tanggalmulai', 'daritanggal'],
+                'end': ['end', 'selesai', 'tanggalselesai', 'sampaitanggal'],
+                'type': ['type', 'tipe', 'tipecuti', 'jeniscuti', 'jenis'],
+                'handover': ['handover', 'delegasi', 'rekan', 'delegate', 'delegasitugas'],
+                'status': ['status'],
+                'id': ['id'],
+                'email': ['email'],
+                'username': ['username', 'user'],
+                'password': ['password', 'pass', 'sandi', 'katasandi'],
+                'annualquota': ['annualquota', 'annual', 'sisaannual', 'annualbalance'],
+                'specialquota': ['specialquota', 'special', 'sisaspecial', 'spesial', 'specialbalance'],
+                'targetheadid': ['targetheadid', 'headid', 'atasan'],
+                'submitdate': ['submitdate', 'tanggalpengajuan', 'tglpengajuan', 'date', 'datesubmit', 'datesubmission'],
+                'sign': ['sign', 'signature', 'tandatangan', 'ttd'],
+                'headnote': ['headnote', 'catatanhead', 'catatanatasan'],
+                'hrdnote': ['hrdnote', 'catatanhrd']
+            };
+            
+            let targets = [target];
+            for (let k in aliases) {
+                if (aliases[k].includes(target)) {
+                    targets = aliases[k];
+                    break;
+                }
+            }
+            
+            const actualKey = Object.keys(obj).find(k => targets.includes(normalize(k)));
+            let val = actualKey ? obj[actualKey] : '';
+            return (typeof val === 'string') ? val.trim() : val;
+        }
+
+        function convertToDirectLink(url) {
+            if (!url) return '';
+            const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+            if (match && match[1]) { return `https://lh3.googleusercontent.com/d/${match[1]}`; }
+            return url;
+        }
+
+        function toISODateString(val) {
+            if (!val) return "";
+            if (/^\d{4}-\d{2}-\d{2}$/.test(val)) return val;
+            try {
+                const date = new Date(val);
+                if (isNaN(date.getTime())) return val;
+                const y = date.getFullYear();
+                const m = String(date.getMonth() + 1).padStart(2, '0');
+                const d = String(date.getDate()).padStart(2, '0');
+                return `${y}-${m}-${d}`;
+            } catch (e) { return val; }
+        }
+
+        // Firebase ES modules are deferred. The classic script may run first,
+        // so create the readiness promise before any window.onload handler fires.
+        window.globalLeaveFirebaseReady = new Promise((resolve, reject) => {
+            window.globalLeaveFirebaseResolve = resolve;
+            window.globalLeaveFirebaseReject = reject;
+        });
+        async function waitForFirebase() {
+            const timeout = new Promise((_, reject) => setTimeout(
+                () => reject(new Error('Firebase belum siap setelah 20 detik. Periksa Console dan akses www.gstatic.com; coba muat ulang halaman.')), 20000
+            ));
+            const adapter = await Promise.race([window.globalLeaveFirebaseReady, timeout]);
+            if (!adapter || typeof adapter.fetchAll !== 'function' || typeof adapter.execute !== 'function') {
+                throw new Error('Modul database Firebase belum siap. Refresh halaman dan periksa Console.');
+            }
+            return adapter;
+        }
+
+        async function fetchFromSheet() {
+            try {
+                const firebase = await waitForFirebase();
+                const result = await firebase.fetchAll();
+                users = result.users; directory = result.directory;
+                heads = result.heads;
+                leaveRequests = result.requests;
+                if (result.profile) hrdProfile = { ...hrdProfile, ...result.profile };
+                if (currentUser && currentUser.data) {
+                    const collection = currentUser.role === ROLES.HEAD ? heads : users;
+                    const updated = collection.find(u => String(getValueCaseInsensitive(u, 'id')) === String(getValueCaseInsensitive(currentUser.data, 'id')));
+                    if (updated) currentUser.data = updated;
+                }
+                // Annual reset requires confirmed company policy; HRD can edit individual quotas.
+                return true;
+            } catch (err) {
+                console.error('Firestore fetch error:', err);
+                $('sync-status-text').innerText = 'Firebase gagal: ' + (err.code || err.message || err);
+                showToast('Gagal terhubung ke Firebase', 'error');
+                return false;
+            }
+        }
+
+        async function manualSync() {
+            if(isSyncing) return; isSyncing = true; 
+            $('sync-icon').classList.add('spin-sync'); $('sync-btn').classList.add('opacity-50'); 
+            $('global-loader').classList.remove('loader-hidden'); $('sync-status-text').innerText = "Sinkronisasi...";
+            const success = await fetchFromSheet();
+            setTimeout(() => { 
+                $('sync-icon').classList.remove('spin-sync'); $('sync-btn').classList.remove('opacity-50'); 
+                if (success) {
+                    $('global-loader').classList.add('loader-hidden'); showToast('Database Sinkron!'); 
+                    const currentTab = document.querySelector('.nav-item.text-white')?.id.replace('nav-', ''); 
+                    if(currentTab) switchTab(currentTab); 
+                }
+                isSyncing = false; 
+            }, 600);
+        }
+
+        async function callGAS(action, data = {}) {
+            try {
+                const firebase = await waitForFirebase();
+                return await firebase.execute(action, data);
+            } catch (err) {
+                console.error('Firebase write error:', action, err);
+                showToast('Gagal menyimpan ke Firebase: ' + (err.code || err.message || err), 'error');
+                return { status: 'error', message: err.message || String(err) };
+            }
+        }
+
+        async function logout() {
+            if (isMobileMenuOpen) toggleMobileMenu();
+            stopRealtime?.(); stopRealtime=null;
+            try { await (await waitForFirebase()).logout(); } catch(err){showToast('Logout gagal: '+err.message,'error');return;}
+            currentUser=null; users=[]; heads=[]; directory=[]; leaveRequests=[];
+            document.querySelectorAll('.modal-overlay').forEach(m=>{m.classList.add('hidden');m.classList.remove('flex');});
+            $('main-content').innerHTML=''; $('password').value='';
+            $('app-wrapper').classList.add('hidden'); $('login-page').classList.remove('hidden');
+        }
+
+        async function handleBulkParse() {
+            const inputEl = $('e-bulk-input'); if (!inputEl) return;
+            const text = inputEl.value.trim(); if (!text) return;
+            const lines = text.split('\n'); let count = 0; showToast('Memproses data massal...');
+            for (let line of lines) {
+                const parts = line.split('|').map(p => p.trim());
+                if (parts.length >= 8) {
+                    const payload = {
+                        ID: 'USR-' + crypto.randomUUID(), 
+                        Name: parts[0], Nama: parts[0],
+                        Division: parts[1], Divisi: parts[1],
+                        Position: parts[2], Jabatan: parts[2],
+                        Email: parts[3], Phone: parts[4], WhatsApp: parts[4], WA: parts[4],
+                        AnnualQuota: (parts[5] === '' ? 12 : Math.max(0,parseInt(parts[5])||0)), "Sisa Annual": (parts[5] === '' ? 12 : Math.max(0,parseInt(parts[5])||0)),
+                        SpecialQuota: (parts[6] === '' ? 40 : Math.max(0,parseInt(parts[6])||0)), "Sisa Special": (parts[6] === '' ? 40 : Math.max(0,parseInt(parts[6])||0)),
+                        Password: parts[7]
+                    };
+                    const res = await callGAS('saveUser', payload); if(res.status==='success') count++;
+                }
+            }
+            showToast(`${count} Karyawan Berhasil Diinput!`); inputEl.value = '';
+            setTimeout(async () => { await fetchFromSheet(); loadEmployeeManagerUI(); }, 1000);
+        }
+
+        async function deleteUser(id) {
+            if(!confirm('Apakah Anda yakin ingin menghapus karyawan ini?')) return;
+            showToast('Menghapus...'); if((await callGAS('deleteUser', { id: id })).status!=='success')return;
+            setTimeout(async () => { await fetchFromSheet(); loadEmployeeManagerUI(); showToast('Dihapus!'); }, 1000);
+        }
+
+        async function deleteHead(id) {
+            if(!confirm('Apakah Anda yakin ingin menghapus Head Dept ini?')) return;
+            showToast('Menghapus...'); if((await callGAS('deleteHead', { id: id })).status!=='success')return;
+            setTimeout(async () => { await fetchFromSheet(); loadHeadManagerUI(); showToast('Dihapus!'); }, 1000);
+        }
+
+        async function deleteRequest(id) {
+            if(!confirm("Hapus riwayat permanen?")) return;
+            const r = leaveRequests.find(req => getValueCaseInsensitive(req, 'id').toString() === id.toString());
+            const res = await callGAS('deleteRequest', { id }); if(res.status==='success'){await fetchFromSheet(); loadHistory();}
+        }
+
+        function handleDateChange() { onLeaveTypeChange(); }
+
+        function filterEmployeeTable(query) {
+            const q = query.toLowerCase().trim();
+            const rows = document.querySelectorAll('#employee-table-body tr');
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                if (text.includes(q)) {
+                    row.classList.remove('hidden');
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+        }
+
+        async function cancelLeave(id) {
+            if (!confirm("Apakah Anda yakin ingin membatalkan pengajuan cuti ini?")) return;
+            const original = leaveRequests.find(req => getValueCaseInsensitive(req, 'id').toString() === id.toString());
+            if (!original) return; const r = {...original};
+            
+            r.Status = 'CANCELLED';
+            r.ID = getValueCaseInsensitive(r, 'id');
+            r.Start = toISODateString(getValueCaseInsensitive(r, 'Start'));
+            r.End = toISODateString(getValueCaseInsensitive(r, 'End'));
+            
+            const submitDateRaw = getValueCaseInsensitive(r, 'SubmitDate') || r['Date Submission'] || r['Submission Date'] || r['Tanggal Pengajuan'] || new Date();
+            const sDate = toISODateString(submitDateRaw);
+            r.SubmitDate = sDate; r["Submit Date"] = sDate; r["Submission Date"] = sDate; r.SubmissionDate = sDate; r["Tanggal Pengajuan"] = sDate; r["Date Submission"] = sDate;
+
+            showToast('Membatalkan Pengajuan...');
+            const res = await callGAS('saveRequest', r);
+            if (res.status === 'success') {
+                showToast('Pengajuan Cuti Berhasil Dibatalkan!');
+                setTimeout(async () => {
+                    await fetchFromSheet();
+                    loadHistory();
+                }, 800);
+            } else {
+                showToast('Gagal membatalkan pengajuan.', 'error');
+            }
+        }
+
+        function loadEmployeeManagerUI() {
+            $('main-content').innerHTML = `
+                <div class="animate-fade-in space-y-8">
+                    <div class="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
+                        <div><h3 class="text-xl font-black text-slate-800 uppercase">Manajemen Karyawan</h3><p class="text-xs text-slate-500">Kelola data staf dan saldo sisa cuti</p></div>
+                        <button onclick="openEditModal('staff')" class="px-6 py-3 bg-blue-600 text-white rounded-2xl font-black text-xs uppercase shadow-lg flex items-center gap-2"><i class="fas fa-plus"></i> Tambah Karyawan</button>
+                    </div>
+                    <div class="glass-card p-6 md:p-8 rounded-[2.5rem] border-2 border-blue-100 bg-blue-50/30">
+                        <div class="flex items-center gap-3 mb-4"><div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg"><i class="fas fa-magic"></i></div><div><h4 class="text-sm font-black text-blue-900 uppercase">Registrasi Bulk</h4><p class="text-[10px] text-blue-500 font-medium">Nama | Divisi | Jabatan | Email | WA | Annual | Special | Password awal</p></div></div>
+                        <textarea id="e-bulk-input" rows="2" placeholder="Input data..." class="w-full px-5 py-4 rounded-3xl border border-blue-200 outline-none text-sm mb-4"></textarea>
+                        <button onclick="handleBulkParse()" class="w-full py-3 bg-blue-900 text-white rounded-2xl font-black uppercase text-xs">Proses Bulk</button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <h4 class="text-sm font-black text-slate-700 uppercase tracking-wider">Daftar Karyawan</h4>
+                            <div class="relative w-full sm:w-80">
+                                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                <input type="text" id="employee-search" oninput="filterEmployeeTable(this.value)" placeholder="Cari nama, divisi, jabatan, email..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:outline-none focus:ring-4 focus:ring-blue-100 transition-all font-semibold text-xs text-slate-700">
+                            </div>
+                        </div>
+                        
+                        <div class="glass-card rounded-[2rem] overflow-x-auto shadow-sm">
+                            <table class="w-full text-left min-w-[800px]">
+                                <thead class="bg-slate-50 text-[10px] font-black uppercase border-b">
+                                    <tr>
+                                        <th class="px-8 py-5">Karyawan</th>
+                                        <th class="px-6 py-5">Jabatan</th>
+                                        <th class="px-6 py-5 text-center">Annual Balance</th>
+                                        <th class="px-6 py-5 text-center">Special Balance</th>
+                                        <th class="px-8 py-5 text-right">Info</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="employee-table-body" class="divide-y divide-slate-50">
+                                    ${users.map(u => {
+                                        return `
+                                        <tr onclick="showUserCard('${esc(getValueCaseInsensitive(u, 'id'))}', 'staff')" class="hover:bg-slate-50 cursor-pointer transition-all group">
+                                            <td class="px-8 py-5">
+                                                <p class="text-xs font-black group-hover:text-blue-600 transition-colors">${esc(getValueCaseInsensitive(u, 'name'))}</p>
+                                                <p class="text-[10px] text-slate-400">${esc(getValueCaseInsensitive(u, 'email'))}</p>
+                                            </td>
+                                            <td class="px-6 py-5">
+                                                <p class="text-[10px] md:text-xs font-bold text-slate-600">${esc(getValueCaseInsensitive(u, 'division'))}</p>
+                                                <p class="text-[9px] text-slate-400">${esc(getValueCaseInsensitive(u, 'position'))}</p>
+                                            </td>
+                                            <td class="px-6 py-5 text-center">
+                                                <span class="px-3 py-1 rounded-lg bg-blue-50 text-blue-700 font-black text-xs">${parseInt(getValueCaseInsensitive(u, 'AnnualQuota'))||0}</span>
+                                            </td>
+                                            <td class="px-6 py-5 text-center">
+                                                <span class="px-3 py-1 rounded-lg bg-purple-50 text-purple-700 font-black text-xs">${parseInt(getValueCaseInsensitive(u, 'SpecialQuota'))||0}</span>
+                                            </td>
+                                            <td class="px-8 py-5 text-right text-slate-300">
+                                                <i class="fas fa-chevron-right text-xs"></i>
+                                            </td>
+                                        </tr>`
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function loadHeadManagerUI() {
+            $('main-content').innerHTML = `
+                <div class="animate-fade-in space-y-8">
+                    <div class="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
+                        <div><h3 class="text-xl font-black text-slate-800 uppercase">Manajemen Head Dept</h3><p class="text-xs text-slate-500">Kelola daftar atasan pemberi approval</p></div>
+                        <button onclick="openEditModal('head')" class="px-6 py-3 bg-emerald-600 text-white rounded-2xl font-black text-xs uppercase shadow-lg flex items-center gap-2"><i class="fas fa-plus"></i> Tambah Atasan</button>
+                    </div>
+                    <div class="glass-card rounded-[2rem] overflow-x-auto shadow-sm">
+                        <table class="w-full text-left min-w-[500px]"><thead class="bg-slate-50 text-[10px] font-black uppercase border-b"><tr><th class="px-8 py-5">Info Head</th><th class="px-6 py-5">Jabatan</th><th class="px-8 py-5 text-right">Info</th></tr></thead>
+                        <tbody class="divide-y divide-slate-50">${heads.map(h => `<tr onclick="showUserCard('${esc(getValueCaseInsensitive(h, 'id'))}', 'head')" class="hover:bg-slate-50 cursor-pointer transition-all group"><td class="px-8 py-5"><p class="text-xs font-black group-hover:text-emerald-600 transition-colors">${esc(getValueCaseInsensitive(h, 'name'))}</p><p class="text-[10px] text-slate-400">${esc(getValueCaseInsensitive(h, 'email'))}</p></td><td class="px-6 py-5"><p class="text-[10px] font-bold text-slate-600">${esc(getValueCaseInsensitive(h, 'division'))}</p><p class="text-[9px] text-slate-400">${esc(getValueCaseInsensitive(h, 'position'))}</p></td><td class="px-8 py-5 text-right text-slate-300"><i class="fas fa-chevron-right text-xs"></i></td></tr>`).join('')}</tbody></table>
+                    </div>
+                </div>`;
+        }
+
+        function openEditModal(type, id = null) {
+            const isEdit = id !== null; currentEditType = type;
+            let data = isEdit ? (type === 'staff' ? users.find(u => getValueCaseInsensitive(u, 'id').toString() === id.toString()) : heads.find(h => getValueCaseInsensitive(h, 'id').toString() === id.toString())) : null;
+            editingUserId = (type === 'staff') ? id : null; editingHeadId = (type === 'head') ? id : null;
+            $('edit-form-title').innerText = isEdit ? 'Edit Data' : 'Tambah Baru';
+            $('edit-form-subtitle').innerText = type === 'staff' ? 'Karyawan / Staf' : 'Head of Department';
+            const container = $('dynamic-fields-container'); container.innerHTML = '';
+            const fields = [
+                { id: 'f-name', label: 'Nama Lengkap', type: 'text', key: 'Name', full: true }, 
+                { id: 'f-division', label: 'Divisi', type: 'select', key: 'Division', options: DIVISIONS }, 
+                { id: 'f-position', label: 'Jabatan', type: 'select', key: 'Position', options: type === 'staff' ? POSITIONS : HEAD_POSITIONS }, 
+                { id: 'f-email', label: 'Email', type: 'email', key: 'Email' }, 
+                { id: 'f-phone', label: 'WhatsApp', type: 'text', key: 'Phone' }
+            ];
+            if (type === 'staff') { fields.push({ id: 'f-annual', label: 'Sisa Saldo Annual', key: 'AnnualQuota', type: 'number' }, { id: 'f-special', label: 'Sisa Saldo Special', key: 'SpecialQuota', type: 'number' }); }
+            else if (type === 'head') { fields.push({ id: 'f-sign', label: 'Signature Image URL', key: 'Sign', type: 'text', full: true, help: 'Paste link Google Drive (View) akan otomatis terkonversi' }); }
+            if (!isEdit) fields.push({ id: 'f-pass', label: 'Password awal (min. 8 karakter)', key: 'Password', type: 'password' });
+            
+            fields.forEach(f => {
+                const val = getValueCaseInsensitive(data, f.key);
+                let html = `<div class="${f.full ? 'md:col-span-2' : ''} space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">${f.label}</label>`;
+                if (f.type === 'select') { html += `<select id="${f.id}" data-key="${f.key}" required class="w-full px-4 py-3 rounded-2xl border bg-slate-50 font-semibold text-sm">${f.options.map(opt => `<option value="${opt}" ${val.toString() === opt.toString() ? 'selected' : ''}>${opt}</option>`).join('')}</select>`; }
+                else { html += `<input type="${f.type}" id="${f.id}" data-key="${f.key}" value="${esc(val)}" ${f.key === "Sign" ? "" : "required"} ${f.key === "Email" && isEdit ? "readonly" : ""} ${f.key === "Password" ? 'minlength="8" autocomplete="new-password"' : ""} class="w-full px-4 py-3 rounded-2xl border bg-slate-50 font-semibold text-sm">`; }
+                if(f.help) html += `<p class="text-[9px] text-slate-400 mt-1 ml-1">${f.help}</p>`;
+                if(f.key === 'Sign') { html += `<div class="mt-3 p-4 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 flex flex-col items-center"><p class="text-[9px] font-black uppercase text-slate-400 mb-2">Live Preview Signature</p><img id="head-sign-preview" src="${esc(val)}" class="max-h-16 object-contain ${val ? '' : 'hidden'}" onerror="this.classList.add('hidden')">${!val ? '<i id="head-sign-icon" class="fas fa-signature text-slate-300 text-3xl my-1"></i>' : ''}</div>`; }
+                container.innerHTML += html + `</div>`;
+            });
+            
+            if (type === 'head') {
+                const signInput = $('f-sign'); const signPreview = $('head-sign-preview'); const signIcon = $('head-sign-icon');
+                signInput.addEventListener('input', (e) => {
+                    const originalUrl = e.target.value.trim();
+                    if (originalUrl.includes('drive.google.com')) {
+                        const directUrl = convertToDirectLink(originalUrl); e.target.value = directUrl;
+                        if(signPreview) { signPreview.src = directUrl; signPreview.classList.remove('hidden'); }
+                        if(signIcon) signIcon.classList.add('hidden');
+                    } else if (originalUrl) {
+                        if(signPreview) { signPreview.src = originalUrl; signPreview.classList.remove('hidden'); }
+                        if(signIcon) signIcon.classList.add('hidden');
+                    } else { if(signPreview) signPreview.classList.add('hidden'); if(signIcon) signIcon.classList.remove('hidden'); }
+                });
+            }
+            $('modal-edit-form').classList.remove('hidden'); $('modal-edit-form').classList.add('flex');
+        }
+
+        function closeEditModal() { $('modal-edit-form').classList.add('hidden'); $('modal-edit-form').classList.remove('flex'); }
+
+        $('dynamic-edit-form').addEventListener('submit', async (e) => {
+            e.preventDefault(); const type = currentEditType; showToast('Menyimpan...', 'success');
+            let payload = { ID: (type === 'staff' ? editingUserId : editingHeadId) || (type === 'staff' ? 'USR-' : 'HEAD-') + crypto.randomUUID() };
+            
+            const inputs = e.target.querySelectorAll('input, select');
+            
+            const translations = {
+                'Name': 'Nama', 'Division': 'Divisi', 'Position': 'Jabatan',
+                'Email': 'Email', 'Phone': 'WhatsApp', 'AnnualQuota': 'Sisa Annual',
+                'SpecialQuota': 'Sisa Special', 'Sign': 'Tanda Tangan',
+                'Username': 'Username', 'Password': 'Password'
+            };
+
+            inputs.forEach(input => {
+                const key = input.getAttribute('data-key');
+                if (key) { 
+                    let val = input.value; if (input.type === 'number') val = parseInt(val) || 0; 
+                    payload[key] = val; 
+                    if(translations[key]) payload[translations[key]] = val;
+                    
+                    
+                }
+            });
+            payload.id = payload.ID; closeEditModal(); const res = await callGAS(type === 'staff' ? 'saveUser' : 'saveHead', payload);
+            if (res.status === 'success') { showToast('Berhasil Diperbarui!'); setTimeout(async () => { await fetchFromSheet(); type === 'staff' ? loadEmployeeManagerUI() : loadHeadManagerUI(); }, 800); }
+        });
+
+        $('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault(); const btn = $('login-btn'), error = $('login-error');
+            btn.disabled = true; btn.textContent = 'Sedang masuk...'; error.classList.add('hidden');
+            try {
+                const api = await waitForFirebase();
+                currentUser = await api.login($('username').value.trim(), $('password').value);
+                if (!await fetchFromSheet()) throw new Error('Database belum dapat diakses. Periksa Firestore Rules.');
+                loginAs(currentUser.role, currentUser.name, currentUser.data);
+                $('password').value = ''; $('global-loader').classList.add('loader-hidden');
+                stopRealtime = api.subscribe(async()=>{if(!currentUser)return; await fetchFromSheet(); if(currentUser && !document.querySelector('.modal-overlay:not(.hidden)')) switchTab(document.querySelector('.nav-item.text-white')?.id?.replace('nav-', '')||'dashboard');});
+            } catch(err) {
+                currentUser = null;
+                try { await (await waitForFirebase()).logout(); } catch (_) {}
+                error.textContent = 'Login gagal: ' + (err.message || err.code || err); error.classList.remove('hidden');
+            } finally { btn.disabled = false; btn.textContent = 'Sign In'; }
+        });
+        async function resetLoginPassword(){
+            const e = $('username'); if(!e.reportValidity()) return;
+            try { await (await waitForFirebase()).resetPassword(e.value.trim()); showToast('Jika email terdaftar, tautan reset dikirim.'); }
+            catch(err){ showToast('Reset password gagal: '+err.message,'error'); }
+        }
+        function avatarFor(name){return "data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="32" fill="#152838"/><text x="32" y="39" text-anchor="middle" font-family="Arial" font-size="23" font-weight="bold" fill="#d9ba7d">${esc(name.split(" ").map(x=>x[0]||"").slice(0,2).join("").toUpperCase())}</text></svg>`);}
+        function loginAs(role, name, data = null) {
+            currentUser = { role, name, data }; $('login-page').classList.add('hidden'); $('app-wrapper').classList.remove('hidden');
+            const avatar = avatarFor(name);
+            $('user-name').innerText = name; 
+            const position = getValueCaseInsensitive(data, 'Position');
+            $('user-role-label').innerText = role === ROLES.STAFF ? (position || 'Staff') : (role === ROLES.HEAD ? position : role.toUpperCase());
+            $('user-avatar').src = avatar; $('mobile-user-name').innerText = name; $('mobile-user-avatar').src = avatar; $('header-user-avatar').src = avatar;
+            setupNavigation(); switchTab('dashboard');
+        }
+
+        function setupNavigation() {
+            const nav = $('dynamic-nav'); const mNav = $('mobile-dynamic-nav'); nav.innerHTML = mNav.innerHTML = '';
+            const menu = [
+                { id: 'dashboard', label: 'Dashboard', icon: 'th-large', roles: [ROLES.STAFF, ROLES.HEAD, ROLES.HRD] }, 
+                { id: 'request_trigger', label: 'Ajukan Cuti', icon: 'plus-circle', roles: [ROLES.STAFF], action: openRequestModal }, 
+                { id: 'employees', label: 'Karyawan', icon: 'users-cog', roles: [ROLES.HRD] }, 
+                { id: 'heads', label: 'Head Dept', icon: 'user-tie', roles: [ROLES.HRD] }, 
+                { id: 'approval', label: 'Persetujuan', icon: 'check-double', roles: [ROLES.HEAD, ROLES.HRD] }, 
+                { id: 'history', label: 'Riwayat', icon: 'history', roles: [ROLES.STAFF, ROLES.HEAD, ROLES.HRD] }, 
+                { id: 'hrd_profile', label: 'Profil HRD', icon: 'id-card', roles: [ROLES.HRD] },
+                { id: 'password', label: 'Ubah Password', icon: 'key', roles: [ROLES.STAFF, ROLES.HEAD, ROLES.HRD], action: openChangePassword }
+            ];
+            menu.forEach(it => { if (it.roles.includes(currentUser.role)) { const click = (it.action ? (it.id === 'password' ? `openChangePassword()` : `openRequestModal()`) : `switchTab('${it.id}')`) + "; if(window.innerWidth < 768) toggleMobileMenu();"; nav.innerHTML += `<a href="#" onclick="${click}" id="nav-${it.id}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-blue-100 hover:bg-blue-800 group"><i class="fas fa-${it.icon} w-5"></i><span>${it.label}</span></a>`; mNav.innerHTML += `<a href="#" onclick="${click}" id="mobile-nav-${it.id}" class="mobile-nav-item flex items-center gap-4 px-5 py-4 rounded-2xl transition-all text-white/80 hover:bg-white/10 mb-1"><i class="fas fa-${it.icon} w-6"></i><span class="font-semibold text-sm">${it.label}</span></a>`; } });
+        }
+
+        function switchTab(tab) {
+            if (tab === 'request_trigger') return; if (isMobileMenuOpen) toggleMobileMenu(); $('global-back-btn').classList.toggle('hidden', tab === 'dashboard');
+            document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('bg-blue-700/50', 'border-l-4', 'border-blue-300', 'text-white'));
+            const active = $(`nav-${tab}`); if (active) active.classList.add('bg-blue-700/50', 'border-l-4', 'border-blue-300', 'text-white');
+            $('page-title').innerText = tab.charAt(0).toUpperCase() + tab.slice(1).replace('_', ' ');
+            if (tab === 'dashboard') loadDashboard(); else if (tab === 'history') loadHistory(); else if (tab === 'approval') loadApprovalList(); else if (tab === 'employees') loadEmployeeManagerUI(); else if (tab === 'heads') loadHeadManagerUI(); else if (tab === 'hrd_profile') loadHRDProfile();
+        }
+
+        // Password-only flow: do not pass the entire employee record to saveUser/saveHead.
+        function openChangePassword() {
+            if (!currentUser || ![ROLES.STAFF, ROLES.HEAD, ROLES.HRD].includes(currentUser.role)) return;
+            $('change-password-form').reset();
+            $('cp-error').classList.add('hidden');
+            toggleChangePasswordVisibility(false);
+            $('modal-change-password').classList.remove('hidden');
+            $('modal-change-password').classList.add('flex');
+            $('cp-current').focus();
+        }
+        function closeChangePassword() {
+            $('modal-change-password').classList.add('hidden');
+            $('modal-change-password').classList.remove('flex');
+            $('change-password-form').reset();
+        }
+        function toggleChangePasswordVisibility(visible) {
+            ['cp-current', 'cp-new', 'cp-confirm'].forEach(id => { $(id).type = visible ? 'text' : 'password'; });
+        }
+        $('change-password-form').addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!currentUser || !currentUser.data || ![ROLES.STAFF, ROLES.HEAD].includes(currentUser.role)) return;
+            const oldPassword = $('cp-current').value;
+            const newPassword = $('cp-new').value;
+            const confirmation = $('cp-confirm').value;
+            const errorEl = $('cp-error');
+            const fail = message => { errorEl.textContent = message; errorEl.classList.remove('hidden'); };
+            errorEl.classList.add('hidden');
+            if (newPassword.length < 8) return fail('Password baru minimal 8 karakter.');
+            if (newPassword !== confirmation) return fail('Konfirmasi password baru tidak cocok.');
+            if (oldPassword === newPassword) return fail('Password baru harus berbeda dari password lama.');
+            const id = String(getValueCaseInsensitive(currentUser.data, 'id') || '');
+            const button = $('cp-submit');
+            button.disabled = true; button.textContent = 'Menyimpan...';
+            try {
+                const firebase = await waitForFirebase();
+                const result = await firebase.changePassword(currentUser.role, id, oldPassword, newPassword);
+                if (result.status !== 'success') throw new Error(result.message || 'Gagal mengubah password');
+                closeChangePassword();
+                showToast('Password berhasil diubah. Gunakan password baru saat login berikutnya.');
+            } catch (error) {
+                console.error('Gagal mengubah password:', error.code || error.message);
+                fail(error.message || 'Password gagal diperbarui. Silakan coba lagi.');
+            } finally {
+                button.disabled = false; button.textContent = 'Simpan Password Baru';
+            }
+        });
+
+        // Navigasi cepat dari kartu ringkasan tanpa membuka menu samping.
+        let historyStatusFilter = 'ALL';
+        function openDashboardStatus(status, destination = 'history') {
+            if (destination === 'approval' && [ROLES.HEAD, ROLES.HRD].includes(currentUser.role)) {
+                switchTab('approval');
+                return;
+            }
+            historyStatusFilter = status || 'ALL';
+            switchTab('history');
+        }
+
+        function dashboardStatusCard(title, count, color, status, destination = 'history', subtitle = 'Lihat detail') {
+            return `<button type="button" onclick="openDashboardStatus('${status}', '${destination}')" aria-label="Lihat ${title}"
+                class="glass-card p-5 md:p-6 rounded-3xl text-left w-full hover:shadow-lg hover:-translate-y-0.5 active:scale-[0.98] transition-all focus:outline-none focus:ring-4 focus:ring-blue-100 cursor-pointer group">
+                <span class="text-[10px] font-black uppercase text-slate-400 tracking-wide">${title}</span>
+                <span class="flex items-center justify-between mt-3 gap-2"><strong class="text-3xl font-black ${color}">${count}</strong><i class="fas fa-arrow-right text-slate-300 group-hover:text-blue-600"></i></span>
+                <span class="block text-[10px] text-slate-400 mt-2">${subtitle}</span>
+            </button>`;
+        }
+
+        function loadDashboard() {
+            if (!currentUser) return;
+            const getStatus = r => String(getValueCaseInsensitive(r, 'status') || '').toUpperCase();
+            if (currentUser.role === ROLES.STAFF) {
+                const my = leaveRequests.filter(r => r.EmployeeId === getValueCaseInsensitive(currentUser.data,'id'));
+                const approved = my.filter(r => getStatus(r) === 'APPROVED').length;
+                const pending = my.filter(r => !['APPROVED','REJECTED','CANCELLED'].includes(getStatus(r))).length;
+                const rejected = my.filter(r => getStatus(r) === 'REJECTED').length;
+                $('main-content').innerHTML = `<div class="space-y-7 animate-fade-in">
+                    <div class="flex flex-wrap justify-between items-center gap-3"><h3 class="font-bold text-slate-800">Ringkasan</h3><button onclick="openRequestModal()" class="px-6 py-3 bg-blue-600 text-white rounded-2xl font-black text-xs uppercase shadow-lg">Pengajuan Baru</button></div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                        <div class="glass-card p-5 md:p-6 rounded-3xl"><p class="text-[10px] font-black uppercase text-slate-400 mb-2">Annual Quota</p><h3 class="text-3xl font-black text-blue-900">${parseInt(getValueCaseInsensitive(currentUser.data, 'AnnualQuota')) || 0}</h3></div>
+                        <div class="glass-card p-5 md:p-6 rounded-3xl"><p class="text-[10px] font-black uppercase text-slate-400 mb-2">Special Quota</p><h3 class="text-3xl font-black text-blue-900">${parseInt(getValueCaseInsensitive(currentUser.data, 'SpecialQuota')) || 0}</h3></div>
+                        ${dashboardStatusCard('Approved', approved, 'text-emerald-600', 'APPROVED')}
+                        ${dashboardStatusCard('Pending', pending, 'text-amber-500', 'PENDING')}
+                        ${dashboardStatusCard('Rejected', rejected, 'text-red-500', 'REJECTED')}
+                        ${dashboardStatusCard('Semua Pengajuan', my.length, 'text-blue-700', 'ALL')}
+                    </div></div>`;
+            } else {
+                const myHeadId = String(getValueCaseInsensitive(currentUser.data, 'id') || '');
+                const related = currentUser.role === ROLES.HEAD
+                    ? leaveRequests.filter(r => String(getValueCaseInsensitive(r, 'TargetHeadId') || '') === myHeadId)
+                    : leaveRequests;
+                const actionRequired = related.filter(r => currentUser.role === ROLES.HEAD
+                    ? getStatus(r) === 'HEAD_DEPT_REVIEW' : getStatus(r) === 'HRD_APPROVAL');
+                $('main-content').innerHTML = `<div class="space-y-6 animate-fade-in">
+                    <div class="flex items-center justify-between gap-3"><h3 class="font-bold text-slate-800">Ringkasan ${currentUser.role === ROLES.HRD ? 'HRD' : 'Head Department'}</h3><span class="text-xs text-slate-400">Klik kartu untuk melihat detail</span></div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
+                        ${dashboardStatusCard('Perlu Persetujuan', actionRequired.length, 'text-amber-600', 'PENDING', 'approval', 'Buka halaman persetujuan')}
+                        ${dashboardStatusCard('Approved', related.filter(r => getStatus(r) === 'APPROVED').length, 'text-emerald-600', 'APPROVED')}
+                        ${dashboardStatusCard('Rejected', related.filter(r => getStatus(r) === 'REJECTED').length, 'text-red-600', 'REJECTED')}
+                        ${dashboardStatusCard('Semua Pengajuan', related.length, 'text-blue-700', 'ALL')}
+                    </div></div>`;
+            }
+        }
+
+        function setHistoryStatusFilter(status) {
+            historyStatusFilter = status;
+            loadHistory();
+        }
+        function loadHistory() {
+            let data = [...leaveRequests];
+            if (currentUser.role === ROLES.STAFF) data = data.filter(r => r.EmployeeId === getValueCaseInsensitive(currentUser.data,'id'));
+            if (currentUser.role === ROLES.HEAD) {
+                const headId = String(getValueCaseInsensitive(currentUser.data, 'id') || '');
+                data = data.filter(r => String(getValueCaseInsensitive(r, 'TargetHeadId') || '') === headId);
+            }
+            if (historyStatusFilter === 'PENDING') data = data.filter(r => !['APPROVED','REJECTED','CANCELLED'].includes(String(getValueCaseInsensitive(r,'status')).toUpperCase()));
+            else if (historyStatusFilter !== 'ALL') data = data.filter(r => String(getValueCaseInsensitive(r,'status')).toUpperCase() === historyStatusFilter);
+            const grouped = data.reduce((acc, r) => {
+                const submitRaw = getValueCaseInsensitive(r, 'SubmitDate') || getValueCaseInsensitive(r, 'Date Submission') || getValueCaseInsensitive(r, 'Tanggal Pengajuan') || getValueCaseInsensitive(r, 'start');
+                const d = new Date(submitRaw); if (isNaN(d.getTime())) return acc;
+                const y = d.getFullYear(); const m = String(d.getMonth() + 1).padStart(2, '0'); const day = String(d.getDate()).padStart(2, '0');
+                const dateKey = `${y}-${m}-${day}`;
+                if (!acc[dateKey]) acc[dateKey] = []; acc[dateKey].push(r); return acc;
+            }, {});
+            const sortedKeys = Object.keys(grouped).sort((a, b) => new Date(b) - new Date(a));
+            const labels = { ALL: 'Semua', PENDING: 'Pending', APPROVED: 'Approved', REJECTED: 'Rejected', CANCELLED: 'Cancelled' };
+            const filterButtons = Object.entries(labels).map(([key, label]) => `<button type="button" onclick="setHistoryStatusFilter('${key}')" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold border transition-colors ${historyStatusFilter === key ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-600 border-slate-200'}">${label}</button>`).join('');
+            let historyHTML = `<div class="animate-fade-in space-y-6"><div class="flex items-center justify-between gap-3"><h3 class="font-black uppercase text-slate-800 tracking-tight">Riwayat Cuti</h3><button type="button" onclick="switchTab('dashboard')" class="text-xs font-bold text-blue-600"><i class="fas fa-arrow-left mr-1"></i> Dashboard</button></div><div class="flex gap-2 overflow-x-auto pb-2 no-scrollbar">${filterButtons}</div><p class="text-xs text-slate-500">Menampilkan ${data.length} pengajuan • ${labels[historyStatusFilter] || historyStatusFilter}</p>`;
+            if (sortedKeys.length === 0) historyHTML += `<p class="text-slate-400 italic py-20 text-center glass-card rounded-[2rem]">Belum ada riwayat.</p>`;
+            else {
+                sortedKeys.forEach(key => {
+                    historyHTML += `
+                    <div>
+                        <h4 class="text-[10px] font-black uppercase text-slate-400 mb-3 tracking-widest">TANGGAL PENGAJUAN: ${formatDate(key)}</h4>
+                        
+                        <!-- Tampilan Desktop (Tabel) -->
+                        <div class="hidden md:block glass-card rounded-[2rem] overflow-hidden">
+                            <table class="w-full text-left">
+                                <tbody class="divide-y divide-slate-50">
+                                    ${grouped[key].map(r => {
+                                        const id = getValueCaseInsensitive(r, 'id'), name = getValueCaseInsensitive(r, 'name'), pos = getValueCaseInsensitive(r, 'position'), start = getValueCaseInsensitive(r, 'start'), status = getValueCaseInsensitive(r, 'status');
+                                        const isPending = (status === 'HEAD_DEPT_REVIEW');
+                                        const showStaffActions = (currentUser.role === ROLES.STAFF && isPending);
+                                        return `
+                                        <tr>
+                                            <td class="px-8 py-5">
+                                                <p class="text-xs font-black text-slate-800">${esc(name)}</p>
+                                                <p class="text-[9px] text-slate-400 uppercase font-bold">${esc(pos)}</p>
+                                            </td>
+                                            <td class="px-6 py-5 font-bold text-xs text-slate-500">${formatDate(start)}</td>
+                                            <td class="px-6 py-5">
+                                                <span class="px-3 py-1 rounded-full text-[8px] font-black uppercase ${status === 'APPROVED' ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600'}">${status}</span>
+                                            </td>
+                                            <td class="px-8 py-5 text-right flex gap-3 justify-end items-center">
+                                                ${showStaffActions ? `
+                                                    <button onclick="openRequestModal('${id}')" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-600 rounded-xl font-bold text-xs flex items-center gap-1 transition-colors" title="Edit Pengajuan"><i class="fas fa-edit"></i> Edit</button>
+                                                    <button onclick="cancelLeave('${id}')" class="px-3 py-1.5 bg-red-50 hover:bg-red-100 text-red-500 rounded-xl font-bold text-xs flex items-center gap-1 transition-colors" title="Batalkan Pengajuan"><i class="fas fa-times-circle"></i> Batal</button>
+                                                ` : ''}
+                                                ${currentUser.role === ROLES.HRD ? `<button onclick="deleteRequest('${id}')" class="text-red-500 hover:text-red-700 transition-colors"><i class="fas fa-trash-alt"></i></button>` : ''}
+                                                <button onclick="showDetail('${id}')" class="text-blue-600 hover:text-blue-800 transition-colors"><i class="fas fa-eye"></i></button>
+                                            </td>
+                                        </tr>`;
+                                    }).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- Tampilan Mobile -->
+                        <div class="block md:hidden space-y-3">
+                            ${grouped[key].map(r => {
+                                const id = getValueCaseInsensitive(r, 'id'), name = getValueCaseInsensitive(r, 'name'), pos = getValueCaseInsensitive(r, 'position'), start = getValueCaseInsensitive(r, 'start'), status = getValueCaseInsensitive(r, 'status');
+                                const isPending = (status === 'HEAD_DEPT_REVIEW');
+                                const showStaffActions = (currentUser.role === ROLES.STAFF && isPending);
+                                return `
+                                <div class="glass-card p-5 rounded-3xl border border-slate-100 space-y-4 shadow-sm">
+                                    <div class="flex justify-between items-start gap-2">
+                                        <div class="min-w-0">
+                                            <p class="text-xs font-black text-slate-800 truncate">${esc(name)}</p>
+                                            <p class="text-[9px] text-slate-400 uppercase font-bold truncate">${esc(pos)}</p>
+                                        </div>
+                                        <span class="shrink-0 px-2.5 py-1 rounded-full text-[8px] font-black uppercase ${status === 'APPROVED' ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600'}">${status}</span>
+                                    </div>
+                                    <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center pt-3 border-t border-slate-100/60 gap-4">
+                                        <div class="text-[10px] font-bold text-slate-500 flex items-center gap-1.5">
+                                            <i class="far fa-calendar-alt text-blue-500 text-xs"></i> ${formatDate(start)}
+                                        </div>
+                                        <div class="flex flex-wrap gap-2 justify-end">
+                                            ${showStaffActions ? `
+                                                <button onclick="openRequestModal('${id}')" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-600 rounded-xl font-bold text-[10px] uppercase flex items-center gap-1 transition-all">
+                                                    <i class="fas fa-edit"></i> Edit
+                                                </button>
+                                                <button onclick="cancelLeave('${id}')" class="px-2.5 py-1.5 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl font-bold text-[10px] uppercase flex items-center gap-1 transition-all">
+                                                    <i class="fas fa-times-circle"></i> Batal
+                                                </button>
+                                            ` : ''}
+                                            ${currentUser.role === ROLES.HRD ? `
+                                            <button onclick="deleteRequest('${id}')" class="w-8 h-8 rounded-xl bg-red-50 hover:bg-red-100 text-red-500 flex items-center justify-center transition-colors" title="Hapus">
+                                                <i class="fas fa-trash-alt text-xs"></i>
+                                            </button>` : ''}
+                                            <button onclick="showDetail('${id}')" class="px-3.5 py-2 bg-blue-50 hover:bg-blue-600 hover:text-white text-blue-600 rounded-xl font-bold text-[10px] uppercase flex items-center gap-1.5 transition-all">
+                                                <i class="fas fa-eye text-[10px]"></i> Preview
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>`;
+                            }).join('')}
+                        </div>
+                    </div>`;
+                });
+            }
+            $('main-content').innerHTML = historyHTML + `</div>`;
+        }
+
+        function loadApprovalList() {
+            const pending = leaveRequests.filter(r => {
+                const status = getValueCaseInsensitive(r, 'status'), targetHeadId = getValueCaseInsensitive(r, 'TargetHeadId'), myId = getValueCaseInsensitive(currentUser.data, 'id');
+                return (currentUser.role === ROLES.HEAD && status === 'HEAD_DEPT_REVIEW' && targetHeadId.toString() === myId.toString()) || (currentUser.role === ROLES.HRD && status === 'HRD_APPROVAL');
+            });
+            $('main-content').innerHTML = `
+                <div class="animate-fade-in space-y-6">
+                    <h3 class="font-black uppercase text-slate-800">Persetujuan</h3>
+                    <div class="grid grid-cols-1 gap-4">
+                        ${pending.length === 0 ? '<p class="text-slate-400 italic py-10 text-center glass-card rounded-3xl">Kosong.</p>' : pending.map(r => {
+                            const reqId = getValueCaseInsensitive(r, 'id');
+                            return `
+                            <div class="glass-card p-6 rounded-3xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                                <div>
+                                    <h4 class="font-black text-slate-800">${esc(getValueCaseInsensitive(r, 'name'))}</h4>
+                                    <p class="text-xs font-bold text-blue-600 uppercase">${esc(getValueCaseInsensitive(r, 'type'))}</p>
+                                </div>
+                                <div class="flex flex-wrap gap-2 w-full sm:w-auto justify-end">
+                                    <button onclick="showDetail('${reqId}')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl font-bold text-[10px] uppercase flex items-center gap-1.5"><i class="fas fa-eye"></i> Detail</button>
+                                    <button onclick="handleApprovalAction('${reqId}', false)" class="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-xl font-bold text-[10px] uppercase">Tolak</button>
+                                    <button onclick="handleApprovalAction('${reqId}', true)" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-black text-[10px] uppercase shadow-lg">Setuju</button>
+                                </div>
+                            </div>`;
+                        }).join('')}
+                    </div>
+                </div>`;
+        }
+
+        function handleApprovalAction(id, approve) { pendingApprovalId = id; isApproveAction = approve; $('note-title').innerText = approve ? 'Setujui' : 'Tolak'; $('modal-note').classList.remove('hidden'); $('modal-note').classList.add('flex'); }
+        
+        async function confirmApprovalWithNote() {
+            const note = $('note-text').value.trim(); const original = leaveRequests.find(req => getValueCaseInsensitive(req, 'id').toString() === pendingApprovalId.toString()); if (!original) return; const r = {...original};
+            const isHeadDecision = currentUser.role === ROLES.HEAD; const headPos = getValueCaseInsensitive(currentUser.data, 'Position') || 'Department Head';
+            const userName = getValueCaseInsensitive(r, 'Name'); const userPos = getValueCaseInsensitive(r, 'Position');
+            
+            const submitDateRaw = getValueCaseInsensitive(r, 'SubmitDate') || getValueCaseInsensitive(r, 'Date Submission') || getValueCaseInsensitive(r, 'Tanggal Pengajuan') || r['Date Submission'] || r['Submission Date'] || new Date();
+            
+            const leaveType = getValueCaseInsensitive(r, 'Type');
+            const leaveStart = getValueCaseInsensitive(r, 'Start'); const leaveEnd = getValueCaseInsensitive(r, 'End');
+            const leaveDur = getValueCaseInsensitive(r, 'Duration'); const leaveReason = getValueCaseInsensitive(r, 'Reason'); const userPhone = getValueCaseInsensitive(r, 'Phone');
+
+            r.Status = isApproveAction ? (isHeadDecision ? 'HRD_APPROVAL' : 'APPROVED') : 'REJECTED';
+            if (isHeadDecision) r.HeadNote = note || '-'; else r.HRDNote = note || '-';
+            r.Start = toISODateString(leaveStart); r.End = toISODateString(leaveEnd); 
+
+            // Kirim tanggal pengajuan dengan seluruh format kunci
+            const sDate = toISODateString(submitDateRaw);
+            r.SubmitDate = sDate; r["Submit Date"] = sDate; r["Submission Date"] = sDate; r.SubmissionDate = sDate; r["Tanggal Pengajuan"] = sDate; r["Date Submission"] = sDate;
+            r.ID = getValueCaseInsensitive(r, 'id'); 
+            
+            closeNoteModal(); showToast('Memproses...'); const saveRes = await callGAS('saveRequest', r);
+
+            if (saveRes.status === 'success') {
+                // Keputusan tersimpan dahulu; pengguna memilih sendiri penerima/broadcast di WhatsApp.
+                const employee = users.find(u => String(getValueCaseInsensitive(u, 'name')).trim().toLowerCase() === String(userName).trim().toLowerCase());
+                const headForRequest = heads.find(h => String(getValueCaseInsensitive(h, 'id')) === String(getValueCaseInsensitive(r, 'TargetHeadId')));
+                const recipientItems = isHeadDecision
+                    ? [
+                        { label: 'HRD', phone: getValueCaseInsensitive(hrdProfile, 'phone') },
+                        { label: 'Karyawan', phone: userPhone || getValueCaseInsensitive(employee, 'phone') }
+                      ]
+                    : [
+                        { label: 'Karyawan', phone: userPhone || getValueCaseInsensitive(employee, 'phone') },
+                        { label: 'Head Department', phone: getValueCaseInsensitive(headForRequest, 'phone') }
+                      ];
+                const decisionText = isApproveAction ? 'DISETUJUI' : 'DITOLAK';
+                const stepText = isHeadDecision ? (isApproveAction ? 'Menunggu proses HRD' : 'Ditolak oleh Head Department') : (isApproveAction ? 'Persetujuan akhir HRD' : 'Ditolak oleh HRD');
+                const waMsg = `*PEMBERITAHUAN STATUS CUTI*\n\nYth. HRD dan pihak terkait,\n\nPengajuan cuti *${userName}* (${userPos || '-'}) telah *${decisionText}* oleh ${isHeadDecision ? headPos : 'HRD'}.\n\n*Detail Pengajuan:*\n- Tipe: ${leaveType}\n- Periode: ${formatDate(r.Start)} s/d ${formatDate(r.End)}\n- Durasi: ${leaveDur} Hari\n- Status: ${stepText}\n- Catatan: ${note || '-'}\n\nSilakan lihat detail melalui aplikasi *Global Leave System*.\n\nTerima kasih.`;
+                showToast('Keputusan berhasil disimpan! Silakan bagikan pesan WhatsApp.');
+                openWaShareModal(waMsg, recipientItems);
+                setTimeout(async () => { await fetchFromSheet(); switchTab('approval'); }, 800);
+            }
+        }
+
+        function loadHRDProfile() {
+            $('main-content').innerHTML = `
+                <div class="animate-fade-in max-w-xl mx-auto">
+                    <div class="glass-card p-10 rounded-[2.5rem] shadow-xl space-y-6">
+                        <div class="flex items-center gap-4 border-b pb-4">
+                            <div class="w-12 h-12 aviation-gradient rounded-2xl flex items-center justify-center text-white shadow-lg"><i class="fas fa-id-signature text-xl"></i></div>
+                            <div><h3 class="text-xl font-black uppercase text-blue-900">Profil HRD</h3><p class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Pengaturan Tanda Tangan</p></div>
+                        </div>
+                        <form id="hr-profile-form" class="space-y-4">
+                            <div><label class="text-[10px] font-black uppercase text-slate-400 ml-1">Nama Manager</label><input type="text" id="hr-p-name" value="${esc(getValueCaseInsensitive(hrdProfile, 'name'))}" required class="w-full px-4 py-3 rounded-xl border bg-slate-50 text-sm font-bold focus:ring-4 focus:ring-blue-100 outline-none transition-all"></div>
+                            <div><label class="text-[10px] font-black uppercase text-slate-400 ml-1">WhatsApp</label><input type="text" id="hr-p-phone" value="${esc(getValueCaseInsensitive(hrdProfile, 'phone'))}" required class="w-full px-4 py-3 rounded-xl border bg-slate-50 text-sm font-bold focus:ring-4 focus:ring-blue-100 outline-none transition-all"></div>
+                            <div>
+                                <label class="text-[10px] font-black uppercase text-slate-400 ml-1">Signature Image URL</label>
+                                <input type="text" id="hr-p-sign" value="${esc(getValueCaseInsensitive(hrdProfile, 'sign'))}" placeholder="Paste link Google Drive di sini..." class="w-full px-4 py-3 rounded-xl border bg-slate-50 text-sm font-bold focus:ring-4 focus:ring-blue-100 outline-none transition-all">
+                                <p class="text-[9px] text-slate-400 mt-1 ml-1">*Paste link Drive (View) otomatis konversi ke format direct link</p>
+                            </div>
+                            <div id="hr-sign-preview-box" class="p-4 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 flex flex-col items-center justify-center min-h-[100px]">
+                                <p class="text-[9px] font-black uppercase text-slate-400 mb-2">Live Preview HRD Sign</p>
+                                <img id="hr-sign-preview" src="${esc(getValueCaseInsensitive(hrdProfile, 'sign'))}" class="max-h-20 object-contain ${getValueCaseInsensitive(hrdProfile, 'sign') ? '' : 'hidden'}" onerror="this.classList.add('hidden')">
+                                ${!getValueCaseInsensitive(hrdProfile, 'sign') ? '<i id="hr-sign-icon" class="fas fa-signature text-slate-300 text-3xl my-2"></i>' : ''}
+                            </div>
+                            <button type="submit" class="w-full py-4 bg-blue-600 text-white rounded-2xl font-black uppercase text-xs shadow-xl active:scale-95 transition-all">Simpan Profil</button>
+                        </form>
+                    </div>
+                </div>`;
+            const signInput = $('hr-p-sign'); const signPreview = $('hr-sign-preview'); const signIcon = $('hr-sign-icon');
+            signInput.addEventListener('input', (e) => {
+                const val = e.target.value.trim();
+                if (val.includes('drive.google.com')) {
+                    const direct = convertToDirectLink(val); e.target.value = direct; signPreview.src = direct; signPreview.classList.remove('hidden');
+                    if(signIcon) signIcon.classList.add('hidden');
+                } else if(val) { signPreview.src = val; signPreview.classList.remove('hidden'); if(signIcon) signIcon.classList.add('hidden'); }
+                else { signPreview.classList.add('hidden'); if(signIcon) signIcon.classList.remove('hidden'); }
+            });
+            $('hr-profile-form').addEventListener('submit', async (e) => { 
+                e.preventDefault(); hrdProfile.name = $('hr-p-name').value; hrdProfile.phone = $('hr-p-phone').value; hrdProfile.sign = $('hr-p-sign').value;
+                const res = await callGAS('saveProfile', hrdProfile); if(res.status === 'success') { showToast('Profil Disimpan!'); await fetchFromSheet(); loadHRDProfile(); }
+            });
+        }
+
+        function openRequestModal(id = null) {
+            editingRequestId = id;
+            const h = $('r-target-head'); h.innerHTML = '<option value="">Pilih Head Dept</option>';
+            heads.forEach(head => h.innerHTML += `<option value="${esc(getValueCaseInsensitive(head, 'id'))}">${esc(getValueCaseInsensitive(head, 'position'))} - ${esc(getValueCaseInsensitive(head, 'name'))}</option>`);
+            
+            const hand = $('r-handover'); hand.innerHTML = '<option value="">Pilih Rekan</option>';
+            directory.forEach(u => { if(getValueCaseInsensitive(u, 'id') !== getValueCaseInsensitive(currentUser.data,'id')) hand.innerHTML += `<option value="${esc(getValueCaseInsensitive(u, 'name'))}">${esc(getValueCaseInsensitive(u, 'name'))}</option>`; });
+            
+            const submitBtn = $('r-submit-btn');
+
+            if (id) {
+                $('request-modal-title').innerText = "Edit Pengajuan Cuti";
+                const r = leaveRequests.find(req => getValueCaseInsensitive(req, 'id').toString() === id.toString());
+                if (r) {
+                    $('r-target-head').value = getValueCaseInsensitive(r, 'TargetHeadId');
+                    $('r-type').value = getValueCaseInsensitive(r, 'Type'); onLeaveTypeChange();
+                    $('r-start').value = toISODateString(getValueCaseInsensitive(r, 'Start'));
+                    $('r-end').value = toISODateString(getValueCaseInsensitive(r, 'End'));
+                    $('r-reason').value = getValueCaseInsensitive(r, 'Reason');
+                    $('r-handover').value = getValueCaseInsensitive(r, 'Handover');
+                    
+                    const rawDate = getValueCaseInsensitive(r, 'SubmitDate') || r['Date Submission'] || r['Submission Date'] || r['Tanggal Pengajuan'] || new Date();
+                    $('r-submit-date').value = formatDate(rawDate);
+                    
+                    updateDur(); submitBtn.innerText = "Simpan Perubahan"; submitBtn.disabled = false; submitBtn.classList.remove('opacity-50');
+                }
+            } else {
+                $('request-modal-title').innerText = "Pengajuan Cuti";
+                $('leave-request-form').reset(); onLeaveTypeChange();
+                $('r-submit-date').value = formatDate(new Date());
+                $('r-duration-view').innerText = "0 Hari"; $('r-quota-warning').classList.add('hidden');
+                submitBtn.innerText = "Kirim Pengajuan"; submitBtn.disabled = false; submitBtn.classList.remove('opacity-50');
+            }
+            // Populate readonly employee information AFTER form.reset().
+            // reset() clears input values, including fields populated before it.
+            const employee = users.find(u =>
+                String(getValueCaseInsensitive(u, 'id')) === String(getValueCaseInsensitive(currentUser?.data, 'id'))
+            ) || users.find(u =>
+                getValueCaseInsensitive(u, 'name').toLowerCase() === String(currentUser?.name || '').toLowerCase()
+            ) || currentUser?.data || {};
+            if (currentUser?.role === ROLES.STAFF) currentUser.data = employee;
+            $('r-division').value = getValueCaseInsensitive(employee, 'division') || '-';
+            $('r-position').value = getValueCaseInsensitive(employee, 'position') || '-';
+            $('modal-request').classList.remove('hidden'); $('modal-request').classList.add('flex');
+        }
+
+        // Hitung hari cuti secara inklusif, kecuali Minggu (UTC agar aman lintas zona waktu/DST).
+        function countLeaveDays(startISO, endISO) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(startISO || '') || !/^\d{4}-\d{2}-\d{2}$/.test(endISO || '')) return 0;
+            const start = new Date(startISO + 'T00:00:00Z');
+            const end = new Date(endISO + 'T00:00:00Z');
+            if (isNaN(start.getTime()) || isNaN(end.getTime()) || end < start) return 0;
+            let days = 0;
+            for (let d = new Date(start); d <= end; d.setUTCDate(d.getUTCDate() + 1)) {
+                if (d.getUTCDay() !== 0) days++; // 0 = Minggu
+            }
+            return days;
+        }
+
+        // Cuti khusus: tanggal selesai otomatis mengikuti jumlah hari yang diperbolehkan,
+        // dan hari Minggu tidak menghabiskan jatah hari cuti.
+        function leaveEndForWorkingDays(startISO, numberOfDays) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(startISO || '') || !numberOfDays) return '';
+            const d = new Date(startISO + 'T00:00:00Z');
+            if (isNaN(d.getTime())) return '';
+            let remaining = numberOfDays;
+            while (remaining > 0) {
+                if (d.getUTCDay() !== 0) remaining--;
+                if (remaining > 0) d.setUTCDate(d.getUTCDate() + 1);
+            }
+            return d.toISOString().slice(0, 10);
+        }
+
+        function onLeaveTypeChange() {
+            const type = $('r-type').value, end = $('r-end');
+            if (SPECIAL_LEAVE_RULES[type]) {
+                end.readOnly = true;
+                end.classList.add('bg-slate-100');
+                const startVal = $('r-start').value;
+                end.value = startVal ? leaveEndForWorkingDays(startVal, SPECIAL_LEAVE_RULES[type]) : '';
+            } else {
+                end.readOnly = false;
+                end.classList.remove('bg-slate-100');
+            }
+            updateDur();
+        }
+
+        function updateDur() {
+            const s = $('r-start').value, e = $('r-end').value, type = $('r-type').value;
+            const dur = countLeaveDays(s, e);
+            $('r-duration-view').innerText = dur + ' Hari' + (dur > 0 ? ' (Minggu tidak dihitung)' : '');
+            const q = type === 'Annual Leave' ? (parseInt(getValueCaseInsensitive(currentUser?.data, 'AnnualQuota')) || 0) : (parseInt(getValueCaseInsensitive(currentUser?.data, 'SpecialQuota')) || 0);
+            const warn = $('r-quota-warning'), btn = $('r-submit-btn');
+            if (s && e && e < s) {
+                warn.textContent = 'Tanggal selesai tidak boleh sebelum tanggal mulai.';
+                warn.classList.remove('hidden');
+                btn.disabled = true;
+                btn.classList.add('opacity-50');
+            } else if (s && e && dur === 0) {
+                warn.textContent = 'Rentang tanggal hanya mencakup hari Minggu. Pilih hari lainnya.';
+                warn.classList.remove('hidden');
+                btn.disabled = true;
+                btn.classList.add('opacity-50');
+            } else if (dur > q) {
+                warn.textContent = 'Durasi melebihi sisa kuota!';
+                warn.classList.remove('hidden');
+                btn.disabled = true;
+                btn.classList.add('opacity-50');
+            } else {
+                warn.classList.add('hidden');
+                btn.disabled = false;
+                btn.classList.remove('opacity-50');
+            }
+        }
+
+        $('leave-request-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            // Revalidasi sebelum kirim: tidak bergantung pada teks di layar yang dapat berubah.
+            const validDuration = countLeaveDays($('r-start').value, $('r-end').value);
+            updateDur();
+            if (validDuration < 1 || $('r-submit-btn').disabled) {
+                showToast('Periksa tanggal dan sisa kuota cuti. Hari Minggu tidak dihitung.', 'error');
+                return;
+            }
+            const headId = $('r-target-head').value; const headObj = heads.find(h => getValueCaseInsensitive(h, 'id').toString() === headId.toString());
+            const originalReq = editingRequestId ? leaveRequests.find(req => getValueCaseInsensitive(req, 'id').toString() === editingRequestId.toString()) : null;
+            
+            const submitDateRaw = originalReq ? (getValueCaseInsensitive(originalReq, 'SubmitDate') || originalReq['Date Submission'] || originalReq['Submission Date'] || originalReq['Tanggal Pengajuan'] || new Date()) : new Date();
+            const submitDateStr = toISODateString(submitDateRaw);
+            const idToUse = editingRequestId || ('GA-' + crypto.randomUUID());
+
+            const divVal = getValueCaseInsensitive(currentUser.data, 'division');
+            const posVal = getValueCaseInsensitive(currentUser.data, 'position');
+
+            const p = { 
+                ID: idToUse, EmployeeId: String(getValueCaseInsensitive(currentUser.data,'id')), Name: currentUser.name, Nama: currentUser.name,
+                Division: divVal, Divisi: divVal,
+                Position: posVal, Jabatan: posVal,
+                TargetHeadId: headId, Atasan: headId,
+                Type: $('r-type').value, "Tipe Cuti": $('r-type').value,
+                Start: $('r-start').value, Mulai: $('r-start').value,
+                End: $('r-end').value, Selesai: $('r-end').value,
+                Duration: validDuration, Durasi: validDuration, 
+                Reason: $('r-reason').value, Alasan: $('r-reason').value,
+                Handover: $('r-handover').value, Delegasi: $('r-handover').value,
+                Phone: getValueCaseInsensitive(currentUser.data, 'phone'), WhatsApp: getValueCaseInsensitive(currentUser.data, 'phone'),
+                Status: 'HEAD_DEPT_REVIEW', 
+                SubmitDate: submitDateStr, "Submit Date": submitDateStr, "Submission Date": submitDateStr, SubmissionDate: submitDateStr, "Tanggal Pengajuan": submitDateStr, "Date Submission": submitDateStr
+            };
+            p.id = p.ID;
+            showToast(editingRequestId ? 'Menyimpan Perubahan...' : 'Mengirim...'); 
+            const res = await callGAS('saveRequest', p);
+            if (res.status === 'success') {
+                // Safari iPhone blocks window.open after awaited Firestore writes.
+                // Store the successful submission first, then present a direct-tap WhatsApp link.
+                const statusText = editingRequestId ? "PERUBAHAN" : "BARU";
+                const headPosition = headObj ? getValueCaseInsensitive(headObj, 'Position') : '';
+                const waMsg = `*PENGAJUAN CUTI ${statusText}*\n\nYth. ${headPosition || 'Head Department'},\n\nMohon ijin dengan ini saya mengajukan cuti dengan detail nama *${currentUser.name}* (${posVal}).\n\n*Detail Pengajuan:*\n- Tipe: ${p.Type}\n- Periode: ${formatDate(p.Start)} s/d ${formatDate(p.End)}\n- Durasi: ${p.Duration} Hari\n- Alasan: ${p.Reason}\n\nMohon untuk dapat memproses melalui aplikasi *Global Leave System*.\n\nTerima kasih.`;
+                const waPhone = headObj ? getValueCaseInsensitive(headObj, 'Phone') : '';
+                closeRequestModal();
+                showWaRequestModal(waPhone, waMsg, headPosition || 'Head Department');
+                // Refresh the cached data without replacing the WhatsApp dialog.
+                fetchFromSheet().catch(err => console.warn('Refresh data:', err));
+            }
+        });
+
+        function showDetail(id) {
+            const r = leaveRequests.find(req => getValueCaseInsensitive(req, 'id').toString() === id.toString()); if (!r) return;
+            const headObj = heads.find(h => getValueCaseInsensitive(h, 'id').toString() === getValueCaseInsensitive(r, 'TargetHeadId').toString());
+            const headSign = getValueCaseInsensitive(headObj, 'sign'), hrdSign = getValueCaseInsensitive(hrdProfile, 'sign');
+            $('print-id-label').innerText = 'Document ID: #' + getValueCaseInsensitive(r, 'id');
+            const st = getValueCaseInsensitive(r, 'status'); let stCol = st === 'APPROVED' ? 'text-green-700 font-bold' : 'text-amber-700 font-bold';
+            
+            const headNote = getValueCaseInsensitive(r, 'HeadNote');
+            const hrdNote = getValueCaseInsensitive(r, 'HRDNote');
+            
+            const showHeadSign = (['HRD_APPROVAL','APPROVED'].includes(st) && headSign);
+            const showHRDSign = (st === 'APPROVED' && hrdSign);
+
+            // Perbaikan krusial penangkapan Date Submission
+            const submitDateRaw = getValueCaseInsensitive(r, 'SubmitDate') || getValueCaseInsensitive(r, 'Date Submission') || getValueCaseInsensitive(r, 'Tanggal Pengajuan') || r['Date Submission'] || r['Submission Date'] || r.SubmitDate;
+
+            // Escape teks dari data karyawan untuk tampilan preview.
+            const safePreview = (v) => String(v ?? '-').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+            const previewField = (label, value, wide = false) => `<div class="lp-field ${wide ? 'wide' : ''}"><div class="lp-label">${label}</div><div class="lp-value">${safePreview(value || '-')}</div></div>`;
+            const previewStatusClass = st === 'APPROVED' ? 'approved' : st === 'REJECTED' ? 'rejected' : 'pending';
+            const readableStatus = ({APPROVED:'APPROVED', REJECTED:'REJECTED', HEAD_DEPT_REVIEW:'MENUNGGU HEAD DEPARTMENT', HRD_APPROVAL:'MENUNGGU HRD', CANCELLED:'DIBATALKAN'})[st] || st || 'PENDING';
+
+            $('modal-body').innerHTML = `
+                <div class="leave-preview">
+                    <div class="lp-card">
+                        <div class="lp-section-title">Informasi Karyawan</div>
+                        <div class="lp-grid">
+                            ${previewField('Nama lengkap', getValueCaseInsensitive(r, 'name'), true)}
+                            ${previewField('Divisi', getValueCaseInsensitive(r, 'division'))}
+                            ${previewField('Jabatan', getValueCaseInsensitive(r, 'position'))}
+                        </div>
+                    </div>
+                    <div class="lp-card">
+                        <div class="lp-section-title">Detail Pengajuan Cuti</div>
+                        <div class="lp-grid">
+                            ${previewField('Jenis cuti', getValueCaseInsensitive(r, 'type'))}
+                            ${previewField('Tanggal pengajuan', formatDate(submitDateRaw))}
+                            ${previewField('Mulai', formatDate(getValueCaseInsensitive(r, 'start')))}
+                            ${previewField('Selesai', formatDate(getValueCaseInsensitive(r, 'end')))}
+                            ${previewField('Durasi', (getValueCaseInsensitive(r, 'duration') || 0) + ' Hari')}
+                            ${previewField('Delegasi tugas', getValueCaseInsensitive(r, 'handover'))}
+                            ${previewField('Alasan', getValueCaseInsensitive(r, 'reason'), true)}
+                            <div class="lp-field wide"><div class="lp-label">Status Pengajuan</div><span class="lp-status ${previewStatusClass}">${safePreview(readableStatus)}</span></div>
+                        </div>
+                    </div>
+                    <div class="lp-card">
+                        <div class="lp-section-title">Keputusan & Catatan</div>
+                        <div class="lp-note"><div class="lp-label">Head Department</div><div class="lp-value">${safePreview(headNote || '-')}</div></div>
+                        <div class="lp-note"><div class="lp-label">HRD</div><div class="lp-value">${safePreview(hrdNote || '-')}</div></div>
+                    </div>
+                </div>
+                <div class="print-doc-container">
+                    <table class="print-table mb-4">
+                        <tr><td class="print-bg-header" style="width: 25%"><span class="print-label">Full Name</span></td><td style="width: 25%">${esc(getValueCaseInsensitive(r, 'name'))}</td><td class="print-bg-header" style="width: 25%"><span class="print-label">Reference ID</span></td><td style="width: 25%">#${esc(getValueCaseInsensitive(r, 'id'))}</td></tr>
+                        <tr><td class="print-bg-header"><span class="print-label">Division</span></td><td>${esc(getValueCaseInsensitive(r, 'division') || '-')}</td><td class="print-bg-header"><span class="print-label">Position</span></td><td>${esc(getValueCaseInsensitive(r, 'position') || '-')}</td></tr>
+                        <tr><td class="print-bg-header"><span class="print-label">Type of Leave</span></td><td>${esc(getValueCaseInsensitive(r, 'type'))}</td><td class="print-bg-header"><span class="print-label">Submission Date</span></td><td>${formatDate(submitDateRaw)}</td></tr>
+                        <tr><td class="print-bg-header"><span class="print-label">Delegated to</span></td><td colspan="3">${esc(getValueCaseInsensitive(r, 'handover') || '-')}</td></tr>
+                        <tr><td class="print-bg-header"><span class="print-label">Period</span></td><td colspan="3">${formatDate(getValueCaseInsensitive(r, 'start'))} - ${formatDate(getValueCaseInsensitive(r, 'end'))} (${esc(getValueCaseInsensitive(r, 'duration') || 0)} Days)</td></tr>
+                        <tr><td class="print-bg-header"><span class="print-label">Reason</span></td><td colspan="3">${esc(getValueCaseInsensitive(r, 'reason') || '-')}</td></tr>
+                        <tr><td class="print-bg-header"><span class="print-label">Status</span></td><td colspan="3" class="${stCol} uppercase">${esc(st)}</td></tr>
+                    </table>
+                    <table class="print-table mb-8">
+                        <tr class="print-bg-header text-center"><th style="width: 50%"><span class="print-label">Head Decision / Note</span></th><th style="width: 50%"><span class="print-label">HRD Decision / Note</span></th></tr>
+                        <tr><td style="height: 50px; vertical-align: top; font-size: 9pt; text-align: justify;">${esc(headNote || '-')}</td><td style="height: 50px; vertical-align: top; font-size: 9pt; text-align: justify;">${esc(hrdNote || '-')}</td></tr>
+                    </table>
+                    <div class="signature-area grid grid-cols-2 gap-8 text-center mt-12">
+                        <div class="flex flex-col items-center">
+                            <p class="text-[9pt] font-bold uppercase mb-1">Approved by,</p>
+                            <div class="h-[70px] flex items-center justify-center mb-1">
+                                ${showHeadSign ? `<img src="${esc(headSign)}" class="sign-img" alt="Head Sign">` : '<div class="h-[70px]"></div>'}
+                            </div>
+                            <div class="w-48 border-t border-black pt-1">
+                                <p class="font-black text-black uppercase text-[10pt] leading-tight">${esc(headObj ? getValueCaseInsensitive(headObj, 'name') : 'HEAD DEPT')}</p>
+                                <p class="text-[8pt] font-medium text-slate-600 uppercase tracking-tighter">${esc(headObj ? getValueCaseInsensitive(headObj, 'position') : 'Department Head')}</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-col items-center">
+                            <p class="text-[9pt] font-bold uppercase mb-1">Acknowledged by,</p>
+                            <div class="h-[70px] flex items-center justify-center mb-1">
+                                ${showHRDSign ? `<img src="${esc(hrdSign)}" class="sign-img" alt="HR Sign">` : '<div class="h-[70px]"></div>'}
+                            </div>
+                            <div class="w-48 border-t border-black pt-1">
+                                <p class="font-black text-black uppercase text-[10pt] leading-tight">${esc(getValueCaseInsensitive(hrdProfile, 'name') || 'HR MANAGER')}</p>
+                                <p class="text-[8pt] font-medium text-slate-600 uppercase tracking-tighter">Human Resource Manager</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>`;
+            $('modal-detail').classList.remove('hidden'); $('modal-detail').classList.add('flex');
+        }
+
+        function closeDetail() { $('modal-detail').classList.add('hidden'); $('modal-detail').classList.remove('flex'); }
+        function closeNoteModal() { $('modal-note').classList.add('hidden'); $('modal-note').classList.remove('flex'); }
+        function closeRequestModal() { $('modal-request').classList.add('hidden'); $('modal-request').classList.remove('flex'); }
+        function showToast(msg, type = 'success') { $('toast-msg').innerText = msg; $('toast').classList.remove('hidden'); setTimeout(() => $('toast').classList.add('hidden'), 3000); }
+        function formatDate(d) { if (!d) return "-"; const date = new Date(d); return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }); }
+        function toggleMobileMenu() { isMobileMenuOpen = !isMobileMenuOpen; const overlay = $('mobile-nav-overlay'); overlay.classList.toggle('invisible'); overlay.classList.toggle('opacity-0'); $('mobile-nav-content').classList.toggle('-translate-x-full'); }
+        
+        function showUserCard(id, type) {
+            const user = type === 'staff' ? users.find(u => getValueCaseInsensitive(u, 'id').toString() === id.toString()) : heads.find(h => getValueCaseInsensitive(h, 'id').toString() === id.toString()); if (!user) return;
+            const name = getValueCaseInsensitive(user, 'name'), pos = getValueCaseInsensitive(user, 'position');
+            $('card-name').innerText = name; $('card-role').innerText = pos;
+            $('card-avatar').src = avatarFor(name);
+            const eb = $('card-edit-btn'), db = $('card-delete-btn');
+            const ne = eb.cloneNode(true), nl = db.cloneNode(true); eb.parentNode.replaceChild(ne, eb); db.parentNode.replaceChild(nl, db);
+            ne.onclick = () => { closeUserCard(); openEditModal(type, id); };
+            nl.onclick = () => { closeUserCard(); if(confirm("Hapus?")) { type === 'staff' ? deleteUser(id) : deleteHead(id); } };
+            $('modal-user-card').classList.remove('hidden'); $('modal-user-card').classList.add('flex');
+        }
+        function closeUserCard() { $('modal-user-card').classList.add('hidden'); $('modal-user-card').classList.remove('flex'); }
+
+        let pendingWaRequest = { text: '', phone: '' };
+        function showWaRequestModal(phone, message, recipient) {
+            pendingWaRequest = { text: String(message || ''), phone: normalizedWaPhone(phone) };
+            $('wa-request-recipient').textContent = recipient || 'Head Department';
+            $('wa-request-text').value = pendingWaRequest.text;
+            const a = $('wa-request-open');
+            if (pendingWaRequest.phone) {
+                // Normal anchor navigates in the current tab *from a user gesture*.
+                // Avoid window.open / target=_blank, which may show a blank tab on iOS Safari.
+                a.href = `https://api.whatsapp.com/send?phone=${pendingWaRequest.phone}&text=${encodeURIComponent(pendingWaRequest.text)}`;
+                a.removeAttribute('target');
+                a.classList.remove('hidden');
+            } else {
+                a.classList.add('hidden');
+                a.removeAttribute('href');
+                showToast('Nomor WhatsApp Head Department belum tersedia. Silakan salin pesan.', 'error');
+            }
+            $('wa-request-modal').classList.remove('hidden');
+            $('wa-request-modal').classList.add('flex');
+        }
+        function closeWaRequestModal() {
+            $('wa-request-modal').classList.add('hidden');
+            $('wa-request-modal').classList.remove('flex');
+            if (currentUser) switchTab('dashboard');
+        }
+        async function copyWaRequestText() {
+            try {
+                await navigator.clipboard.writeText(pendingWaRequest.text);
+                showToast('Pesan berhasil disalin. Buka WhatsApp dan tempel pesan.');
+            } catch (err) {
+                const field = $('wa-request-text'); field.focus(); field.select();
+                showToast('Pilih Salin dari teks yang disorot, lalu tempel di WhatsApp.');
+            }
+        }
+
+        let pendingWaShare = { text: '', recipients: [] };
+        function normalizedWaPhone(value) {
+            let num = String(value || '').replace(/[^0-9]/g, '');
+            if (num.startsWith('0')) num = '62' + num.slice(1);
+            else if (num.startsWith('8')) num = '62' + num;
+            return num;
+        }
+        function openWaShareModal(message, recipients) {
+            pendingWaShare = { text: String(message), recipients: recipients || [] };
+            $('wa-share-text').value = pendingWaShare.text;
+            $('wa-share-recipients').textContent = pendingWaShare.recipients.map(x => x.label).join(' dan ');
+            const target = $('wa-share-direct-links'); target.replaceChildren();
+            pendingWaShare.recipients.forEach(item => {
+                const phone = normalizedWaPhone(item.phone);
+                if (!phone) return;
+                const a = document.createElement('a');
+                a.href = `https://wa.me/${phone}?text=${encodeURIComponent(pendingWaShare.text)}`;
+                a.target = '_blank'; a.rel = 'noopener noreferrer';
+                a.className = 'block text-center rounded-xl border border-green-200 bg-green-50 p-3 text-xs font-bold text-green-800';
+                a.textContent = 'Kirim terpisah ke ' + item.label + ' (manual)';
+                target.appendChild(a);
+            });
+            $('wa-share-modal').classList.remove('hidden'); $('wa-share-modal').classList.add('flex');
+        }
+        function closeWaShareModal() { $('wa-share-modal').classList.add('hidden'); $('wa-share-modal').classList.remove('flex'); }
+        async function copyWhatsAppText() {
+            const text = pendingWaShare.text;
+            try { await navigator.clipboard.writeText(text); showToast('Pesan disalin. Tempel di WhatsApp/broadcast.'); }
+            catch (err) { const input = $('wa-share-text'); input.focus(); input.select(); showToast('Salin teks yang telah dipilih, lalu tempel di WhatsApp.'); }
+        }
+        async function shareWhatsAppManually() {
+            // Web Share API opens the mobile share chooser. WhatsApp does not expose an API
+            // for browser-side multi-recipient/broadcast preselection.
+            if (navigator.share) {
+                try { await navigator.share({ text: pendingWaShare.text }); return; }
+                catch (err) { if (err.name === 'AbortError') return; }
+            }
+            // Fallback: open WhatsApp compose without preselected recipient.
+            const url = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(pendingWaShare.text);
+            const win = window.open(url, '_blank', 'noopener,noreferrer');
+            if (!win) window.location.assign(url);
+        }
+
+        function triggerWhatsApp(p, m) {
+            // Compatibility helper: never open a popup after async Firebase calls.
+            showWaRequestModal(p, m, 'Head Department');
+        }
+
+        window.onload = async () => {
+            $('current-date').innerText = formatDate(new Date());
+            try { await waitForFirebase(); $('global-loader').classList.add('loader-hidden'); }
+            catch(err){$('sync-status-text').innerText=err.message;}
+        };
+    </script>
+
+    <!-- Firebase compat SDK: no ES-module imports; compatible with ordinary GitHub Pages HTML. -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js" onerror="window.globalLeaveSdkLoadError='Firebase App SDK gagal dimuat';"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js" onerror="window.globalLeaveSdkLoadError='Firebase Auth SDK gagal dimuat';"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js" onerror="window.globalLeaveSdkLoadError='Firebase Firestore SDK gagal dimuat';"></script>
+    <script>
+      (function () {
+        try {
+          if (!window.firebase || !firebase.initializeApp || !firebase.auth || !firebase.firestore) {
+            throw new Error(window.globalLeaveSdkLoadError || 'Firebase SDK tidak tersedia. Periksa akses ke www.gstatic.com dan ad blocker.');
+          }
+          const config = {
+            apiKey: 'AIzaSyDiSjYP1qJ3V4hzdgi6j569N2qJJCIMGlc',
+            authDomain: 'e-project-aviation.firebaseapp.com',
+            projectId: 'e-project-aviation',
+            storageBucket: 'e-project-aviation.firebasestorage.app',
+            messagingSenderId: '1088018913837',
+            appId: '1:1088018913837:web:41ad886f8ae706ebde76a4',
+            measurementId: 'G-MGVLDRVZJD'
+          };
+          const app = firebase.initializeApp(config, 'global-leave');
+          const db = app.firestore(), auth = app.auth();
+          const path = name => db.collection('global_leave').doc('data').collection(name);
+          const profileRef = () => path('settings').doc('hrd');
+          const norm = snap => ({...snap.data(), ID:snap.id, id:snap.id});
+          const clean = obj => JSON.parse(JSON.stringify(obj));
+          const safeId = id => {if(!/^[A-Za-z0-9_-]{1,128}$/.test(String(id||''))) throw new Error('ID tidak valid'); return String(id);};
+          let session = null;
+          function queries(){
+            if(!session) throw new Error('Silakan login.');
+            const {role,uid}=session;
+            return {
+              users: role==='hrd'?path('users'):role==='staff'?path('users').doc(uid):null,
+              directory:path('directory'), heads:path('heads'),
+              requests:role==='hrd'?path('requests'):path('requests').where(role==='head'?'TargetHeadId':'EmployeeId','==',uid),
+              profile:profileRef()
+            };
+          }
+          async function savePerson(name,input){
+            if(session?.role!=='hrd') throw new Error('Hanya HRD.');
+            const d=clean(input), oldId=safeId(d.ID||d.id), existing=await path(name).doc(oldId).get();
+            const email=String(d.Email||'').trim().toLowerCase(), password=String(d.Password||'');
+            delete d.Password; delete d.password; delete d.Username; delete d.username; delete d['Sisa Annual']; delete d['Sisa Special']; delete d.Annual; delete d.Special;
+            let id=oldId, secondary=null;
+            try{
+              if(!existing.exists){
+                if(password.length<8) throw new Error('Password awal minimal 8 karakter.');
+                secondary=firebase.initializeApp(config,'provision-'+crypto.randomUUID());
+                await secondary.auth().setPersistence(firebase.auth.Auth.Persistence.NONE);
+                id=(await secondary.auth().createUserWithEmailAndPassword(email,password)).user.uid;
+              }else if(email!==String(existing.data().Email||'').toLowerCase()) throw new Error('Email login tidak dapat diedit.');
+              d.ID=id; d.id=id; d.Email=email;
+              if(name==='users') for(const k of ['AnnualQuota','SpecialQuota']) if(!Number.isInteger(d[k])||d[k]<0) throw new Error('Kuota harus angka bulat non-negatif.');
+              const batch=db.batch();
+              batch.set(path(name).doc(id),d,{merge:true});
+              if(name==='users') batch.set(path('directory').doc(id),{Name:d.Name,Division:d.Division,Position:d.Position});
+              await batch.commit(); return {status:'success'};
+            } catch(err){
+              if(secondary?.auth().currentUser) { try{await secondary.auth().currentUser.delete();}catch(_){} }
+              throw err;
+            } finally {if(secondary) await secondary.delete();}
+          }
+          async function saveRequest(input){
+            const d=clean(input), id=safeId(d.ID||d.id), ref=path('requests').doc(id);
+            d.ID=id; d.id=id;
+            await db.runTransaction(async tx=>{
+              const old=await tx.get(ref);
+              if(session.role==='staff'){
+                if(old.exists && (old.data().EmployeeId!==session.uid || old.data().Status!=='HEAD_DEPT_REVIEW')) throw new Error('Pengajuan tidak dapat diubah.');
+                d.EmployeeId=session.uid;
+                if(old.exists && d.Status==='CANCELLED'){tx.update(ref,{Status:'CANCELLED'});return;}
+                if(d.Status!=='HEAD_DEPT_REVIEW') throw new Error('Status tidak valid.');
+                const emp=await tx.get(path('users').doc(session.uid)); if(!emp.exists) throw new Error('Akun tidak aktif.');
+                const e=emp.data(); d.Name=d.Nama=e.Name; d.Division=d.Divisi=e.Division; d.Position=d.Jabatan=e.Position; d.Phone=d.WhatsApp=e.Phone||'';
+                const days=countLeaveDays(d.Start,d.End); if(days<1 || days!==d.Duration) throw new Error('Durasi tidak valid.');
+                if(SPECIAL_LEAVE_RULES[d.Type] && days!==SPECIAL_LEAVE_RULES[d.Type]) throw new Error('Durasi cuti khusus tidak valid.');
+                if(days>(d.Type==='Annual Leave'?e.AnnualQuota:e.SpecialQuota)) throw new Error('Kuota tidak mencukupi.');
+                tx.set(ref,d); return;
+              }
+              if(!old.exists) throw new Error('Pengajuan tidak ditemukan.');
+              const r=old.data();
+              if(session.role==='head'){
+                if(r.TargetHeadId!==session.uid || r.Status!=='HEAD_DEPT_REVIEW' || !['HRD_APPROVAL','REJECTED'].includes(d.Status)) throw new Error('Pengajuan sudah diproses.');
+                tx.update(ref,{Status:d.Status,HeadNote:d.HeadNote||'-'}); return;
+              }
+              if(session.role!=='hrd'||r.Status!=='HRD_APPROVAL'||!['APPROVED','REJECTED'].includes(d.Status)) throw new Error('Pengajuan sudah diproses.');
+              if(d.Status==='APPROVED'){
+                const employee=path('users').doc(safeId(r.EmployeeId)), snap=await tx.get(employee);
+                if(!snap.exists) throw new Error('Karyawan tidak aktif.');
+                const field=r.Type==='Annual Leave'?'AnnualQuota':'SpecialQuota', amount=Number(snap.data()[field]), duration=Number(r.Duration);
+                if(!Number.isInteger(duration)||duration<1||!Number.isFinite(amount)||amount<duration) throw new Error('Saldo cuti tidak mencukupi.');
+                tx.update(employee,{[field]:amount-duration});
+              }
+              tx.update(ref,{Status:d.Status,HRDNote:d.HRDNote||'-'});
+            });
+            return {status:'success'};
+          }
+          const adapter={
+            async login(email,password){
+              await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+              const {user}=await auth.signInWithEmailAndPassword(email,password);
+              const uid=user.uid;
+              const [admin,head,staff]=await Promise.all(['admins','heads','users'].map(n=>path(n).doc(uid).get()));
+              if(admin.exists) session={role:'hrd',uid,name:admin.data().Name||'HR Department',data:norm(admin)};
+              else if(head.exists) session={role:'head',uid,name:head.data().Name,data:norm(head)};
+              else if(staff.exists) session={role:'staff',uid,name:staff.data().Name,data:norm(staff)};
+              else {await auth.signOut(); throw new Error('Akun belum terdaftar pada Global Leave. Hubungi HRD.');}
+              return session;
+            },
+            async logout(){session=null; await auth.signOut();},
+            async resetPassword(email){await auth.sendPasswordResetEmail(email);},
+            async changePassword(role,id,oldPassword,newPassword){
+              const user=auth.currentUser; if(!user||!session) throw new Error('Silakan login ulang.');
+              await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email,oldPassword));
+              await user.updatePassword(newPassword); return {status:'success'};
+            },
+            async fetchAll(){
+              const entries=await Promise.all(Object.entries(queries()).map(async ([key,ref])=>{
+                if(!ref) return [key,[]]; const snap=await ref.get();
+                if(key==='profile') return [key,snap.exists?snap.data():null];
+                return [key,snap.docs?snap.docs.map(norm):(snap.exists?[norm(snap)]:[])];
+              }));
+              return Object.fromEntries(entries);
+            },
+            async execute(action,input){
+              if(!session) throw new Error('Silakan login.');
+              if(action==='saveRequest') return saveRequest(input);
+              if(session.role!=='hrd') throw new Error('Akses hanya HRD.');
+              if(action==='saveUser') return savePerson('users',input);
+              if(action==='saveHead') return savePerson('heads',input);
+              if(action==='saveProfile'){await profileRef().set(clean(input),{merge:true});return {status:'success'};}
+              if(action==='deleteUser'||action==='deleteHead'){
+                const id=safeId(input.id||input.ID), batch=db.batch();
+                batch.delete(path(action==='deleteUser'?'users':'heads').doc(id));
+                if(action==='deleteUser') batch.delete(path('directory').doc(id));
+                await batch.commit();return {status:'success'};
+              }
+              if(action==='deleteRequest'){
+                const ref=path('requests').doc(safeId(input.id||input.ID));
+                await db.runTransaction(async tx=>{
+                  const snap=await tx.get(ref); if(!snap.exists) return; const r=snap.data();
+                  if(r.Status==='APPROVED'){
+                    const er=path('users').doc(safeId(r.EmployeeId)), e=await tx.get(er);
+                    if(e.exists){const field=r.Type==='Annual Leave'?'AnnualQuota':'SpecialQuota';tx.update(er,{[field]:Number(e.data()[field])+Number(r.Duration)});}
+                  }
+                  tx.delete(ref);
+                });return {status:'success'};
+              }
+              throw new Error('Aksi tidak dikenal: '+action);
+            },
+            subscribe(cb){let timer;const unsubs=Object.values(queries()).filter(Boolean).map(ref=>ref.onSnapshot(()=>{clearTimeout(timer);timer=setTimeout(cb,250);},err=>console.error('Realtime:',err)));return ()=>{clearTimeout(timer);unsubs.forEach(fn=>fn());};}
+          };
+          window.globalLeaveFirebase=adapter; window.globalLeaveFirebaseResolve(adapter);
+        } catch (err) {
+          console.error('Firebase SDK init failure',err);
+          window.globalLeaveFirebaseReject(err);
+        }
+      })();
+    </script>
+</body>
+</html>
