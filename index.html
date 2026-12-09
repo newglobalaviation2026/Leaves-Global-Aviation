@@ -672,7 +672,7 @@
                 { id: 'f-name', label: 'Nama Lengkap', type: 'text', key: 'Name', full: true }, 
                 { id: 'f-division', label: 'Divisi', type: 'select', key: 'Division', options: DIVISIONS }, 
                 { id: 'f-position', label: 'Jabatan', type: 'select', key: 'Position', options: type === 'staff' ? POSITIONS : HEAD_POSITIONS }, 
-                { id: 'f-email', label: 'Email', type: 'email', key: 'Email' }, 
+                { id: 'f-email', label: 'Username / Email Login', type: 'email', key: 'Email', help: isEdit ? 'Username login adalah email terdaftar.' : 'Email digunakan sebagai username login.' }, 
                 { id: 'f-phone', label: 'WhatsApp', type: 'text', key: 'Phone' }
             ];
             if (type === 'staff') { fields.push({ id: 'f-annual', label: 'Sisa Saldo Annual', key: 'AnnualQuota', type: 'number' }, { id: 'f-special', label: 'Sisa Saldo Special', key: 'SpecialQuota', type: 'number' }); }
@@ -680,15 +680,19 @@
             if (!isEdit) fields.push({ id: 'f-pass', label: 'Password awal (min. 8 karakter)', key: 'Password', type: 'password' });
             
             fields.forEach(f => {
-                const val = getValueCaseInsensitive(data, f.key);
+                const val = f.key === 'Password' ? '' : getValueCaseInsensitive(data, f.key);
                 let html = `<div class="${f.full ? 'md:col-span-2' : ''} space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">${f.label}</label>`;
                 if (f.type === 'select') { html += `<select id="${f.id}" data-key="${f.key}" required class="w-full px-4 py-3 rounded-2xl border bg-slate-50 font-semibold text-sm">${f.options.map(opt => `<option value="${opt}" ${val.toString() === opt.toString() ? 'selected' : ''}>${opt}</option>`).join('')}</select>`; }
+                else if (f.type === 'password') { html += `<div class="flex gap-2"><input type="password" id="${f.id}" data-key="${f.key}" required minlength="8" autocomplete="new-password" class="min-w-0 flex-1 px-4 py-3 rounded-2xl border bg-slate-50 font-semibold text-sm"><button type="button" onclick="toggleEmployeePassword('${f.id}',this)" aria-label="Tampilkan password" class="px-3 rounded-xl border bg-white text-slate-600"><i class="fas fa-eye"></i></button></div>`; }
                 else { html += `<input type="${f.type}" id="${f.id}" data-key="${f.key}" value="${esc(val)}" ${f.key === "Sign" ? "" : "required"} ${f.key === "Email" && isEdit ? "readonly" : ""} ${f.key === "Password" ? 'minlength="8" autocomplete="new-password"' : ""} class="w-full px-4 py-3 rounded-2xl border bg-slate-50 font-semibold text-sm">`; }
                 if(f.help) html += `<p class="text-[9px] text-slate-400 mt-1 ml-1">${f.help}</p>`;
                 if(f.key === 'Sign') { html += `<div class="mt-3 p-4 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200 flex flex-col items-center"><p class="text-[9px] font-black uppercase text-slate-400 mb-2">Live Preview Signature</p><img id="head-sign-preview" src="${esc(val)}" class="max-h-16 object-contain ${val ? '' : 'hidden'}" onerror="this.classList.add('hidden')">${!val ? '<i id="head-sign-icon" class="fas fa-signature text-slate-300 text-3xl my-1"></i>' : ''}</div>`; }
                 container.innerHTML += html + `</div>`;
             });
             
+            if (isEdit && type === 'staff') {
+                container.insertAdjacentHTML('beforeend', `<div class="md:col-span-2 space-y-2 border rounded-2xl p-4"><label class="text-[10px] font-black text-slate-400 uppercase">Password Karyawan</label><p class="text-xs text-slate-500">Password lama tidak dapat ditampilkan dari Firebase. Isi kedua kolom jika ingin mengubah password yang diketahui, atau kirim link reset jika lupa.</p><label for="f-old-pass" class="text-xs">Password saat ini</label><div class="flex gap-2"><input id="f-old-pass" type="password" autocomplete="off" class="min-w-0 flex-1 px-3 py-3 rounded-xl border"><button type="button" onclick="toggleEmployeePassword('f-old-pass',this)" aria-label="Tampilkan password" class="px-3 rounded-xl border"><i class="fas fa-eye"></i></button></div><label for="f-new-pass" class="text-xs">Password baru</label><div class="flex gap-2"><input id="f-new-pass" type="password" autocomplete="new-password" class="min-w-0 flex-1 px-3 py-3 rounded-xl border"><button type="button" onclick="toggleEmployeePassword('f-new-pass',this)" aria-label="Tampilkan password" class="px-3 rounded-xl border"><i class="fas fa-eye"></i></button></div><div class="flex flex-wrap gap-2"><button type="button" onclick="changeEmployeePassword(this)" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold">Ubah Password Karyawan</button><button type="button" onclick="resetEmployeePassword(this)" class="px-4 py-2 rounded-xl border text-xs font-bold">Kirim Link Reset</button></div><p id="employee-pass-status" role="status" class="text-xs text-slate-600"></p></div>`);
+            }
             if (type === 'head') {
                 const signInput = $('f-sign'); const signPreview = $('head-sign-preview'); const signIcon = $('head-sign-icon');
                 signInput.addEventListener('input', (e) => {
@@ -706,6 +710,23 @@
             $('modal-edit-form').classList.remove('hidden'); $('modal-edit-form').classList.add('flex');
         }
 
+        function toggleEmployeePassword(id, button) {
+            const input = $(id); const show = input.type === 'password'; input.type = show ? 'text' : 'password';
+            button.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+            button.innerHTML = '<i class="fas fa-eye'+(show?'-slash':'')+'"></i>';
+        }
+        async function changeEmployeePassword(button) {
+            const status = $('employee-pass-status'), old = $('f-old-pass'), next = $('f-new-pass');
+            if (!old.value || next.value.length < 8 || old.value === next.value) {status.textContent='Isi password saat ini dan password baru yang berbeda, minimal 8 karakter.';return;}
+            button.disabled = true; status.textContent = 'Memproses...';
+            try {await (await waitForFirebase()).changeEmployeePassword(editingUserId, old.value, next.value); old.value=next.value=''; status.textContent='Password karyawan berhasil diperbarui.';}
+            catch(e){status.textContent='Gagal: '+e.message;} finally {button.disabled=false;}
+        }
+        async function resetEmployeePassword(button) {
+            const status = $('employee-pass-status'); button.disabled=true;
+            try {await (await waitForFirebase()).resetEmployeePassword(editingUserId);status.textContent='Link reset dikirim ke email karyawan.';}
+            catch(e){status.textContent='Gagal: '+e.message;} finally{button.disabled=false;}
+        }
         function closeEditModal() { $('modal-edit-form').classList.add('hidden'); $('modal-edit-form').classList.remove('flex'); }
 
         $('dynamic-edit-form').addEventListener('submit', async (e) => {
@@ -1604,6 +1625,24 @@
               const user=auth.currentUser; if(!user||!session) throw new Error('Silakan login ulang.');
               await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email,oldPassword));
               await user.updatePassword(newPassword); return {status:'success'};
+            },
+            async changeEmployeePassword(uid,oldPassword,newPassword){
+              if(session?.role!=='hrd') throw new Error('Hanya HRD.');
+              const target=await path('users').doc(safeId(uid)).get();
+              if(!target.exists) throw new Error('Karyawan tidak ditemukan.');
+              const secondary=firebase.initializeApp(config,'employee-password-'+crypto.randomUUID());
+              try {
+                const a=secondary.auth(); await a.setPersistence(firebase.auth.Auth.Persistence.NONE);
+                const {user}=await a.signInWithEmailAndPassword(target.data().Email,oldPassword);
+                if(user.uid!==uid) throw new Error('Identitas akun tidak cocok.');
+                await user.updatePassword(newPassword);
+              } finally {try{await secondary.auth().signOut();}finally{await secondary.delete();}}
+            },
+            async resetEmployeePassword(uid){
+              if(session?.role!=='hrd') throw new Error('Hanya HRD.');
+              const target=await path('users').doc(safeId(uid)).get();
+              if(!target.exists) throw new Error('Karyawan tidak ditemukan.');
+              await auth.sendPasswordResetEmail(target.data().Email);
             },
             async fetchAll(){
               const entries=await Promise.all(Object.entries(queries()).map(async ([key,ref])=>{
