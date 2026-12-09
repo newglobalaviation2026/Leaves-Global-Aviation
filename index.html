@@ -810,7 +810,11 @@
         }
         $('change-password-form').addEventListener('submit', async (event) => {
             event.preventDefault();
-            if (!currentUser || !currentUser.data || ![ROLES.STAFF, ROLES.HEAD].includes(currentUser.role)) return;
+            if (!currentUser || !currentUser.data || ![ROLES.STAFF, ROLES.HEAD, ROLES.HRD].includes(currentUser.role)) {
+                $('cp-error').textContent = 'Sesi tidak aktif. Silakan login ulang.';
+                $('cp-error').classList.remove('hidden');
+                return;
+            }
             const oldPassword = $('cp-current').value;
             const newPassword = $('cp-new').value;
             const confirmation = $('cp-confirm').value;
