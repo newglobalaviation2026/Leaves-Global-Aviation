@@ -108,7 +108,7 @@
                 <div class="space-y-6">
                     <div class="text-center"><h2 class="text-xl font-bold text-slate-800">Global Leave System</h2><p class="text-xs text-slate-500 mt-1">Portal Manajemen Cuti Internal</p></div>
                     <form id="login-form" class="space-y-4">
-                        <div class="space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Email</label><div class="relative"><i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-300"></i><input type="email" id="username" placeholder="Email terdaftar" autocomplete="username" required class="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-slate-100 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium text-sm"></div></div>
+                        <div class="space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Username / Email</label><div class="relative"><i class="fas fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-300"></i><input type="text" id="username" placeholder="admin atau email terdaftar" autocapitalize="none" spellcheck="false" autocomplete="username" required class="w-full pl-11 pr-4 py-3.5 rounded-2xl border border-slate-100 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium text-sm"></div></div>
                         <div class="space-y-1"><label class="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Password</label><div class="relative"><i class="fas fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-300"></i><input type="password" id="password" autocomplete="current-password" placeholder="••••••••" required class="w-full pl-11 pr-12 py-3.5 rounded-2xl border border-slate-100 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-blue-100 outline-none transition-all font-medium text-sm"><button type="button" id="toggle-login-password" onclick="toggleLoginPassword()" aria-label="Tampilkan password" aria-pressed="false" title="Tampilkan password" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center rounded-lg text-slate-400 hover:text-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-400"><i id="login-password-eye" class="fas fa-eye" aria-hidden="true"></i></button></div></div>
                         <button type="submit" id="login-btn" class="w-full py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold shadow-xl shadow-blue-200 transition-all active:scale-95">Sign In</button><p id="login-error" role="alert" class="hidden text-red-600 text-xs text-center"></p><button type="button" onclick="resetLoginPassword()" class="w-full text-xs text-blue-600 font-bold">Lupa password?</button>
                     </form>
@@ -1581,10 +1581,13 @@
           }
           const adapter={
             async login(email,password){
+              const isAdminAlias = email.trim().toLowerCase() === "admin";
+              if(isAdminAlias) email = "newglobalaviation@gmail.com";
               await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
               const {user}=await auth.signInWithEmailAndPassword(email,password);
               const uid=user.uid;
               const [admin,head,staff]=await Promise.all(['admins','heads','users'].map(n=>path(n).doc(uid).get()));
+              if(isAdminAlias && !admin.exists){await auth.signOut(); throw new Error('Akun administrator tidak aktif.');}
               if(admin.exists) session={role:'hrd',uid,name:admin.data().Name||'HR Department',data:norm(admin)};
               else if(head.exists) session={role:'head',uid,name:head.data().Name,data:norm(head)};
               else if(staff.exists) session={role:'staff',uid,name:staff.data().Name,data:norm(staff)};
@@ -1592,7 +1595,7 @@
               return session;
             },
             async logout(){session=null; await auth.signOut();},
-            async resetPassword(email){await auth.sendPasswordResetEmail(email);},
+            async resetPassword(email){await auth.sendPasswordResetEmail(email.trim().toLowerCase()==="admin"?"newglobalaviation@gmail.com":email.trim());},
             async changePassword(role,id,oldPassword,newPassword){
               const user=auth.currentUser; if(!user||!session) throw new Error('Silakan login ulang.');
               await user.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(user.email,oldPassword));
