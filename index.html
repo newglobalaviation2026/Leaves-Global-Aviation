@@ -27,7 +27,14 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI1IiBmaWxsPSIjMTEyMzM2Ii8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iNDMiIHN0cm9rZT0iI2Q5YmE3ZCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTI3IDc1IDk0IDQwIDc2IDgzIDYxIDcwIDQ3IDg4IDUxIDY3WiIgZmlsbD0iI2Q5YmE3ZCIvPjxwYXRoIGQ9Ik0zOSA5N2g1MCIgc3Ryb2tlPSIjZDliYTdkIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==">
     <link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48cmVjdCB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjI1IiBmaWxsPSIjMTEyMzM2Ii8+PGNpcmNsZSBjeD0iNjQiIGN5PSI2NCIgcj0iNDMiIHN0cm9rZT0iI2Q5YmE3ZCIgc3Ryb2tlLXdpZHRoPSIyIiBmaWxsPSJub25lIi8+PHBhdGggZD0iTTI3IDc1IDk0IDQwIDc2IDgzIDYxIDcwIDQ3IDg4IDUxIDY3WiIgZmlsbD0iI2Q5YmE3ZCIvPjxwYXRoIGQ9Ik0zOSA5N2g1MCIgc3Ryb2tlPSIjZDliYTdkIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==">
     
-    <link rel="manifest" href="./manifest.json">
+    <script>
+    let gaInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        if (document.getElementById('ga-admin-manifest')) gaInstallPrompt = event;
+    });
+    window.addEventListener('appinstalled', () => { gaInstallPrompt = null; });
+    </script>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>if(window.tailwind)tailwind.config={theme:{extend:{colors:{blue:{50:'#f9f5ec',100:'#efe5d2',200:'#dfcba6',300:'#d9ba7d',400:'#cba45f',500:'#987238',600:'#866127',700:'#6b4b20',800:'#213747',900:'#152838',950:'#0c1924'}}}}}</script>
@@ -519,7 +526,7 @@
             if (isMobileMenuOpen) toggleMobileMenu();
             stopRealtime?.(); stopRealtime=null;
             try { await (await waitForFirebase()).logout(); } catch(err){showToast('Logout gagal: '+err.message,'error');return;}
-            currentUser=null; users=[]; heads=[]; directory=[]; leaveRequests=[];
+            configureAdminInstall(null); currentUser=null; users=[]; heads=[]; directory=[]; leaveRequests=[];
             document.querySelectorAll('.modal-overlay').forEach(m=>{m.classList.add('hidden');m.classList.remove('flex');});
             $('main-content').innerHTML=''; $('password').value='';
             $('app-wrapper').classList.add('hidden'); $('login-page').classList.remove('hidden');
@@ -829,9 +836,40 @@
             const position = getValueCaseInsensitive(data, 'Position');
             $('user-role-label').innerText = role === ROLES.STAFF ? (position || 'Staff') : (role === ROLES.HEAD ? position : role.toUpperCase());
             $('user-avatar').src = avatar; $('mobile-user-name').innerText = name; $('mobile-user-avatar').src = avatar; $('header-user-avatar').src = avatar;
-            setupNavigation(); switchTab(role===ROLES.SUPER?'super_admin':'dashboard');
+            configureAdminInstall(role); setupNavigation(); switchTab(role===ROLES.SUPER?'super_admin':'dashboard');
         }
 
+        function configureAdminInstall(role) {
+            const allowed = [ROLES.HRD, ROLES.SUPER].includes(role) && window.top === window.self;
+            let manifest = $('ga-admin-manifest');
+            if (!allowed) {
+                manifest?.remove(); gaInstallPrompt = null; return;
+            }
+            if (!manifest) {
+                manifest = document.createElement('link');
+                manifest.id = 'ga-admin-manifest'; manifest.rel = 'manifest';
+                manifest.href = './manifest.json'; document.head.appendChild(manifest);
+            }
+        }
+        async function installAdminApp() {
+            if (![ROLES.HRD, ROLES.SUPER].includes(currentUser?.role) || window.top !== window.self) return;
+            if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
+                showToast('Aplikasi sudah terinstal.'); return;
+            }
+            if (gaInstallPrompt) {
+                const prompt = gaInstallPrompt; gaInstallPrompt = null;
+                try { await prompt.prompt(); await prompt.userChoice; }
+                catch (_) { showToast('Instalasi tidak tersedia saat ini.'); }
+                return;
+            }
+            const ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            for (const id of ['nav-install_app','mobile-nav-install_app']) {
+                const item = $(id); if (!item) continue;
+                let note = item.querySelector('.ga-install-note');
+                if (!note) { note = document.createElement('span'); note.className = 'ga-install-note text-xs text-blue-100'; item.appendChild(note); item.classList.add('flex-wrap'); }
+                note.textContent = ios ? 'Safari: Bagikan → Tambah ke Layar Utama.' : 'Gunakan opsi Instal aplikasi di menu browser, jika tersedia.';
+            }
+        }
         function setupNavigation() {
             const nav = $('dynamic-nav'); const mNav = $('mobile-dynamic-nav'); nav.innerHTML = mNav.innerHTML = '';
             const menu = [
@@ -844,9 +882,10 @@
                 { id: 'master_data', label: 'Master Data', icon: 'sliders-h', roles: [ROLES.HRD] },
                 { id: 'hrd_profile', label: 'Profil HRD', icon: 'id-card', roles: [ROLES.HRD] },
                 { id: 'super_admin', label: 'Super Admin', icon: 'shield-alt', roles: [ROLES.SUPER] },
+                { id: 'install_app', label: 'Install Application', icon: 'download', roles: window.top === window.self ? [ROLES.HRD, ROLES.SUPER] : [], action: installAdminApp },
                 { id: 'password', label: 'Ubah Password', icon: 'key', roles: [ROLES.STAFF, ROLES.HEAD, ROLES.HRD, ROLES.SUPER], action: openChangePassword }
             ];
-            menu.forEach(it => { if (it.roles.includes(currentUser.role)) { const click = (it.action ? (it.id === 'password' ? `openChangePassword()` : `openRequestModal()`) : `switchTab('${it.id}')`) + "; if(window.innerWidth < 768) toggleMobileMenu();"; nav.innerHTML += `<a href="#" onclick="${click}" id="nav-${it.id}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-blue-100 hover:bg-blue-800 group"><i class="fas fa-${it.icon} w-5"></i><span>${it.label}</span></a>`; mNav.innerHTML += `<a href="#" onclick="${click}" id="mobile-nav-${it.id}" class="mobile-nav-item flex items-center gap-4 px-5 py-4 rounded-2xl transition-all text-white/80 hover:bg-white/10 mb-1"><i class="fas fa-${it.icon} w-6"></i><span class="font-semibold text-sm">${it.label}</span></a>`; } });
+            menu.forEach(it => { if (it.roles.includes(currentUser.role)) { const click = (it.action ? (it.id === 'install_app' ? `installAdminApp()` : it.id === 'password' ? `openChangePassword()` : `openRequestModal()`) : `switchTab('${it.id}')`) + (it.id === 'install_app' ? "; return false;" : "; if(window.innerWidth < 768) toggleMobileMenu();"); nav.innerHTML += `<a href="#" onclick="${click}" id="nav-${it.id}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-blue-100 hover:bg-blue-800 group"><i class="fas fa-${it.icon} w-5"></i><span>${it.label}</span></a>`; mNav.innerHTML += `<a href="#" onclick="${click}" id="mobile-nav-${it.id}" class="mobile-nav-item flex items-center gap-4 px-5 py-4 rounded-2xl transition-all text-white/80 hover:bg-white/10 mb-1"><i class="fas fa-${it.icon} w-6"></i><span class="font-semibold text-sm">${it.label}</span></a>`; } });
         }
 
         function switchTab(tab) {
