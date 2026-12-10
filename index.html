@@ -2,6 +2,25 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
+    <!-- GA_AUTO_UPDATE: fresh navigation without clearing login or application data. -->
+    <script>
+    (() => {
+        const url = new URL(location.href);
+        // Attendance supplies a cryptographically random nonce for every launch.
+        // Preserve its URL and handshake exactly as before.
+        if (url.searchParams.has('attendance_sso')) return;
+        const key = '_ga_fresh';
+        if (!url.searchParams.has(key)) {
+            url.searchParams.set(key, Date.now().toString(36) + '-' + Math.random().toString(36).slice(2));
+            location.replace(url.href);
+            return;
+        }
+        // Restore the normal shareable address; the next opening checks again.
+        url.searchParams.delete(key);
+        try { history.replaceState(history.state, '', url.href); } catch (_) {}
+    })();
+    </script>
+
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Global Aviation Leave System</title>
     
