@@ -496,6 +496,7 @@
         }
 
         async function logout() {
+            if(attendanceSession){attendanceSession=false;try{await (await waitForFirebase()).logout();}catch(_){} window.parent.postMessage({type:'GA_LEAVE_CLOSE',nonce:attendanceSsoNonce},attendanceOrigin);return;}
             if (isMobileMenuOpen) toggleMobileMenu();
             stopRealtime?.(); stopRealtime=null;
             try { await (await waitForFirebase()).logout(); } catch(err){showToast('Logout gagal: '+err.message,'error');return;}
@@ -749,6 +750,33 @@
             if (res.status === 'success') { showToast('Berhasil Diperbarui!'); setTimeout(async () => { await fetchFromSheet(); type === 'staff' ? loadEmployeeManagerUI() : loadHeadManagerUI(); }, 800); }
         });
 
+        const attendanceSsoNonce = new URLSearchParams(location.search).get('attendance_sso');
+        const attendanceOrigin = 'https://newglobalaviation2026.github.io';
+        let attendanceSession = false;
+        function initAttendanceSso(){
+            if(window.parent===window || location.origin!==attendanceOrigin || !/^[a-f0-9-]{36}$/i.test(attendanceSsoNonce||''))return;
+            const notice=$('login-error'), btn=$('login-btn');
+            btn.disabled=true;btn.textContent='Memverifikasi akun Absensi...';
+            const fail=msg=>{notice.textContent=msg;notice.classList.remove('hidden');btn.disabled=false;btn.textContent='Sign In';};
+            let timer=setTimeout(()=>{window.removeEventListener('message',receive);fail('SSO tidak tersedia. Silakan login langsung atau hubungi HRD.');},40000);
+            async function receive(e){
+                if(e.source!==window.parent||e.origin!==attendanceOrigin||e.data?.nonce!==attendanceSsoNonce||!['GA_LEAVE_TOKEN','GA_LEAVE_ERROR'].includes(e.data.type))return;
+                window.removeEventListener('message',receive);clearTimeout(timer);
+                if(e.data.type==='GA_LEAVE_ERROR'){fail(e.data.message||'Akun Cuti belum terhubung.');return;}
+                try{
+                    const api=await waitForFirebase();
+                    currentUser=await api.loginAttendance(e.data.token);
+                    attendanceSession=true;
+                    if(!await fetchFromSheet())throw Error('Database Cuti tidak dapat diakses.');
+                    loginAs(currentUser.role,currentUser.name,currentUser.data);
+                    $('global-loader').classList.add('loader-hidden');
+                    stopRealtime=api.subscribe(async()=>{if(!currentUser)return;await fetchFromSheet();if(currentUser&&!document.querySelector('.modal-overlay:not(.hidden)'))switchTab(document.querySelector('.nav-item.text-white')?.id?.replace('nav-','')||'dashboard');});
+                }catch(err){currentUser=null;attendanceSession=false;try{await (await waitForFirebase()).logout();}catch(_){}fail(err.message||'SSO gagal.');}
+                finally{btn.disabled=false;btn.textContent='Sign In';}
+            }
+            window.addEventListener('message',receive);
+            window.parent.postMessage({type:'GA_LEAVE_READY',nonce:attendanceSsoNonce},attendanceOrigin);
+        }
         $('login-form').addEventListener('submit', async (e) => {
             e.preventDefault(); const btn = $('login-btn'), error = $('login-error');
             btn.disabled = true; btn.textContent = 'Sedang masuk...'; error.classList.add('hidden');
@@ -1705,6 +1733,16 @@
             return {status:'success'};
           }
           const adapter={
+            async loginAttendance(token){
+              if(typeof token!=='string'||!token)throw Error('Token SSO tidak valid.');
+              await auth.setPersistence(firebase.auth.Auth.Persistence.NONE);
+              const {user}=await auth.signInWithCustomToken(token);
+              const claims=(await user.getIdTokenResult()).claims;
+              if(claims.leaveSso!==true){await auth.signOut();throw Error('Token bukan untuk Cuti.');}
+              const staff=await path('users').doc(user.uid).get();
+              if(!staff.exists){await auth.signOut();throw Error('Akun Cuti belum terdaftar.');}
+              session={role:'staff',uid:user.uid,name:staff.data().Name,data:norm(staff)};return session;
+            },
             async login(email,password){
               const isSuperAlias=email.trim().toLowerCase()==='superadmin';
               if(isSuperAlias) email='superadmin@global-leave.invalid';
@@ -1800,6 +1838,7 @@
             subscribe(cb){let timer;const unsubs=Object.values(queries()).filter(Boolean).map(ref=>ref.onSnapshot(()=>{clearTimeout(timer);timer=setTimeout(cb,250);},err=>console.error('Realtime:',err)));return ()=>{clearTimeout(timer);unsubs.forEach(fn=>fn());};}
           };
           window.globalLeaveFirebase=adapter; window.globalLeaveFirebaseResolve(adapter);
+          initAttendanceSso();
           path('settings').doc('branding').onSnapshot(snap=>applyBranding(snap.exists?snap.data():null),err=>console.warn('Branding:',err.code));
         } catch (err) {
           console.error('Firebase SDK init failure',err);
