@@ -840,7 +840,7 @@
         }
 
         function configureAdminInstall(role) {
-            const allowed = [ROLES.HRD, ROLES.SUPER].includes(role) && window.top === window.self;
+            const allowed = [ROLES.HRD, ROLES.SUPER, ROLES.HEAD].includes(role) && window.top === window.self;
             let manifest = $('ga-admin-manifest');
             if (!allowed) {
                 manifest?.remove(); gaInstallPrompt = null; return;
@@ -852,7 +852,7 @@
             }
         }
         async function installAdminApp() {
-            if (![ROLES.HRD, ROLES.SUPER].includes(currentUser?.role) || window.top !== window.self) return;
+            if (![ROLES.HRD, ROLES.SUPER, ROLES.HEAD].includes(currentUser?.role) || window.top !== window.self) return;
             if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) {
                 showToast('Aplikasi sudah terinstal.'); return;
             }
@@ -882,7 +882,7 @@
                 { id: 'master_data', label: 'Master Data', icon: 'sliders-h', roles: [ROLES.HRD] },
                 { id: 'hrd_profile', label: 'Profil HRD', icon: 'id-card', roles: [ROLES.HRD] },
                 { id: 'super_admin', label: 'Super Admin', icon: 'shield-alt', roles: [ROLES.SUPER] },
-                { id: 'install_app', label: 'Install Application', icon: 'download', roles: window.top === window.self ? [ROLES.HRD, ROLES.SUPER] : [], action: installAdminApp },
+                { id: 'install_app', label: 'Install Application', icon: 'download', roles: window.top === window.self ? [ROLES.HRD, ROLES.SUPER, ROLES.HEAD] : [], action: installAdminApp },
                 { id: 'password', label: 'Ubah Password', icon: 'key', roles: [ROLES.STAFF, ROLES.HEAD, ROLES.HRD, ROLES.SUPER], action: openChangePassword }
             ];
             menu.forEach(it => { if (it.roles.includes(currentUser.role)) { const click = (it.action ? (it.id === 'install_app' ? `installAdminApp()` : it.id === 'password' ? `openChangePassword()` : `openRequestModal()`) : `switchTab('${it.id}')`) + (it.id === 'install_app' ? "; return false;" : "; if(window.innerWidth < 768) toggleMobileMenu();"); nav.innerHTML += `<a href="#" onclick="${click}" id="nav-${it.id}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl transition-all text-blue-100 hover:bg-blue-800 group"><i class="fas fa-${it.icon} w-5"></i><span>${it.label}</span></a>`; mNav.innerHTML += `<a href="#" onclick="${click}" id="mobile-nav-${it.id}" class="mobile-nav-item flex items-center gap-4 px-5 py-4 rounded-2xl transition-all text-white/80 hover:bg-white/10 mb-1"><i class="fas fa-${it.icon} w-6"></i><span class="font-semibold text-sm">${it.label}</span></a>`; } });
