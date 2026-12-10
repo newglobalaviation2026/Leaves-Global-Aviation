@@ -29,6 +29,10 @@
     
     <script>
     let gaInstallPrompt = null;
+    // Register only within the Leave application scope, never the Attendance app.
+    if (window.top === window.self && 'serviceWorker' in navigator && window.isSecureContext) {
+        navigator.serviceWorker.register('./sw.js', {scope:'./', updateViaCache:'none'}).catch(err => console.warn('Leave PWA:', err));
+    }
     window.addEventListener('beforeinstallprompt', event => {
         event.preventDefault();
         if (document.getElementById('ga-admin-manifest')) gaInstallPrompt = event;
@@ -39,6 +43,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script>if(window.tailwind)tailwind.config={theme:{extend:{colors:{blue:{50:'#f9f5ec',100:'#efe5d2',200:'#dfcba6',300:'#d9ba7d',400:'#cba45f',500:'#987238',600:'#866127',700:'#6b4b20',800:'#213747',900:'#152838',950:'#0c1924'}}}}}</script>
     <meta name="theme-color" content="#152838">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
@@ -867,7 +873,7 @@
                 const item = $(id); if (!item) continue;
                 let note = item.querySelector('.ga-install-note');
                 if (!note) { note = document.createElement('span'); note.className = 'ga-install-note text-xs text-blue-100'; item.appendChild(note); item.classList.add('flex-wrap'); }
-                note.textContent = ios ? 'Safari: Bagikan → Tambah ke Layar Utama.' : 'Gunakan opsi Instal aplikasi di menu browser, jika tersedia.';
+                note.textContent = ios ? 'Safari: Bagikan → Tambah ke Layar Utama → aktifkan Buka sebagai App Web (jika tersedia).' : 'Menunggu kesiapan instalasi PWA. Gunakan Chrome atau Edge dan tunggu beberapa saat, lalu klik lagi. Jangan pilih Buat Shortcut.';
             }
         }
         function setupNavigation() {
